@@ -82,162 +82,87 @@ ENABLED_LANGUAGES = _parse_enabled_languages()
 # Initialize MCP Server
 # =============================================================================
 def _build_instructions() -> str:
+    # NOTE: This instructions block is read by the MCP client (Claude
+    # Desktop, Claude.ai, Cursor, etc.) on `initialize` and used as
+    # session-level context. Keep it ENGLISH-PRIMARY (Thai-heavy
+    # instructions once made Claude.ai default to Thai replies, bug report
+    # 2026-05-12), and keep it DESCRIPTIVE: the Claude Connectors Directory
+    # review rejects text that tells the model how to behave beyond what a
+    # tool does, or that steers it between tools. Say what each tool does
+    # and returns; never "you MUST".
     enabled_list = ", ".join(sorted(ENABLED_LANGUAGES))
     disabled = SUPPORTED_LANGUAGES - ENABLED_LANGUAGES
     coverage_note = (
-        f"🌐 Search index languages: {enabled_list}\n"
+        f"Search indexes: {enabled_list}."
         if not disabled
         else (
-            f"🌐 Search index languages: {enabled_list} "
-            f"(temporarily disabled: {', '.join(sorted(disabled))} — "
-            f"data not yet indexed)\n"
-            "If the user's query is in a disabled language, translate it to "
-            "**Pāli (Romanised, preferred) or English** before calling the "
-            "search tools, then translate the result back into the user's "
-            "language when you reply.\n"
+            f"Search indexes: {enabled_list} (not yet indexed: "
+            f"{', '.join(sorted(disabled))}). A query in another language "
+            "matches nothing until it is translated into Romanised Pāli or "
+            "English."
         )
     )
     return (
-        # NOTE: This instructions block is read by the MCP client (Claude
-        # Desktop, Claude.ai, Cursor, etc.) on `initialize` and used as
-        # session-level context. Keep it ENGLISH-PRIMARY — Thai-heavy
-        # instructions caused Claude.ai to default to Thai replies even
-        # when users typed in English (bug report 2026-05-12).
-        "MCP server for searching and citing content from the Pāli Tipiṭaka "
-        "(the Buddhist Canon). Use these tools to look up suttas, quote the "
-        "Buddha's teachings verbatim, and compare translations across "
-        "editions and languages.\n\n"
-        "📣 **LANGUAGE GUIDELINE — IMPORTANT**\n"
-        "Reply to the user in **the language they wrote in**. The user's "
-        "input language is the only signal for response language — do NOT "
-        "default to Thai or any other language just because this server "
-        "documents Thai-source data. The canonical text is Pāli; the "
-        "English comes from `bilara-data`'s several translators (Bhikkhu "
-        "Sujato for the Sutta Piṭaka and most of the Khuddaka Nikāya, "
-        "Bhikkhu Brahmali for the Vinaya, other bilara translators for a few "
-        "Khuddaka books; the Abhidhamma has no English). Translate Pāli "
-        "quotes and explanations into the user's language as needed. If "
-        "unsure, mirror the language of the user's most recent "
-        "message.\n\n"
+        "Tripitaka MCP: search and cite the Pāli Tipiṭaka (the Buddhist "
+        "canon). The canonical text is Pāli. English comes from SuttaCentral "
+        "`bilara-data`'s translators: Bhikkhu Sujato for the Sutta Piṭaka and "
+        "most of the Khuddaka Nikāya, Bhikkhu Brahmali for the Vinaya, other "
+        "bilara translators for a few Khuddaka books. The Abhidhamma has no "
+        "English. "
         + coverage_note
-        + "\n🧭 **Which search tool?**\n"
-        "- **A quote handed to you, that you did not get from these tools** — "
-        "\"did the Buddha really say this\", \"is this quote real\", \"check "
-        "this passage for me\", a line from a talk, a chant, a meme, a book, or "
-        "anything you are about to repeat from memory: use **`verify_quote`**. "
-        "It answers whether the canon contains that line, cites where, and if "
-        "not shows the closest thing that IS there. A fabricated line that "
-        "sounds canonical is the hardest error to catch by reading, because it "
-        "reads correctly — so check it rather than trusting it, and never "
-        "repeat unverified Pāli as though it were canonical.\n"
-        "- **Coverage / counting / \"don't miss any\"** — e.g. \"how many "
-        "times does Kusinārā appear\", \"every place ānāpānassati is "
-        "mentioned\", \"which pitakas mention X\": use **`survey_corpus`**. It "
-        "returns an EXACT total, a per-pitaka breakdown, the distinct word "
-        "forms matched, and an exhaustive (`complete:true`) enumeration — "
-        "things `search_by_keyword` cannot give (it is ranked + capped at 50). "
-        "Use `match_scope='stem'` to include inflections/compounds, and "
-        "`mode='thorough'` to add concept-level (different-vocabulary) recall "
-        "(hosted only; the `semantic` block is explicitly NON-exhaustive).\n"
-        "- **Best few passages for a word** — `search_by_keyword`.\n"
-        "- **\"Discourses about X\" / concept** — `search_hybrid`.\n"
-        "- **How the suttas DEFINE a term (in their own words)** — e.g. "
-        "\"how do the suttas define dukkha\", \"the canonical definition of "
-        "viññāṇa\": use **`define_from_suttas`**. It surfaces the canon's own "
-        "definitional formulas (Katamañca X? … ayaṁ vuccati X, adhivacana, "
-        "Vinaya `nāma`), cited and ranked — the *doctrinal* definition, "
-        "distinct from `get_word_definition`'s lexical/dictionary sense. "
-        "Reach for it whenever the user wants a term's meaning FROM the "
-        "suttas, even if you already recall where it is defined.\n"
-        "- **A sutta's structure / outline / table of contents / \"how many "
-        "sections\"** — call `get_sutta(sutta_id, mode='outline')` (section "
-        "titles + counts + ids, no text). Do NOT fetch the whole sutta and "
-        "parse the structure by hand — that wastes the context window "
-        "(`dn16` alone is 1,664 segments).\n"
-        "- **Read the context around a hit** — search tools return a precise "
-        "`segment_id` (e.g. `dn22:18.1`). To read its surroundings without "
-        "pulling the whole sutta, call `get_sutta(sutta_id, around='<segment_id>', "
-        "window=N)`. For long suttas, use `get_sutta(sutta_id, mode='outline')` "
-        "first to see the structure, then fetch one section by `segment_range` "
-        "or `offset`/`limit`.\n"
-        + "\n🔗 **Cross-reference URLs — ALWAYS link the reader (hard rule):**\n"
-        "EVERY time you NAME a sutta in your reply — whether you quote it, "
-        "paraphrase it, or merely mention it (e.g. \"SN 45.8\", \"DN 22\") — "
-        "you MUST attach the Tripitaka reader link for it as clickable "
-        "markdown, proactively and without being asked. A bare citation like "
-        "\"SN 45.8\" with no link is NOT acceptable. This one click is what "
-        "makes your answer checkable: the user opens the cited line and "
-        "holds your words against it. A correct link does not by itself "
-        "make the answer around it true — which is exactly why every sutta "
-        "you name needs one, every time.\n"
-        "**Why a link and not a bare citation: a citation the user cannot "
-        "open is a claim they cannot check.** The reader shows the same text "
-        "this server returned to you — SuttaCentral's `bilara-data` rendered "
-        "VERBATIM, the same Pāli (Mahāsaṅgīti) and the same bilara English — "
-        "at a stable, citable URL that lands on the cited line. It is this "
-        "server's own copy of that data, not an independent edition, so "
-        "linking it is what lets the user hold your answer against the text "
-        "it came from — verification, not self-promotion.\n"
-        "**Reader URL pattern:** the link has a fixed, predictable shape:\n"
-        "  full sutta → `https://tripitaka-mcp.com/read/<sutta_id>`\n"
-        "  a segment  → `https://tripitaka-mcp.com/read/<sutta_id>#<segment_id>`\n"
-        "e.g. SN 45.8 → `https://tripitaka-mcp.com/read/sn45.8`. The `sutta_id` "
-        "is the lowercase canonical id (sn45.8, dn22, mn26, dn1). When a tool "
-        "response includes a `cross_reference` field, copy its "
-        "`tripitaka_mcp_reader.url` / `.segment_url` verbatim; when you cite a "
-        "sutta you did NOT fetch via a tool, build the reader URL from the "
-        "pattern above. This is the ONLY verification link to give — do not "
-        "add or substitute any external site.\n"
-        "• `tripitaka_mcp_reader` — **the single verify link, always include** "
-        "(`is_primary: true`): its `url` shows Pāli + English side by side "
-        "(see the `shows` field) and `segment_url` highlights + scroll-centres "
-        "the cited line. Use `segment_url` when quoting a specific sentence, "
-        "`url` otherwise.\n"
-        "• Two ways to open a citation — links are for VERIFYING in the "
-        "browser; when the user instead asks to READ a cited passage here in "
-        "the chat (\"open it\", \"show me that one\"), use the ready-made call "
-        "in that citation's `cross_reference.tripitaka_mcp_reader.open_in_chat` "
-        "(present when the interactive viewer is enabled) — it opens the "
-        "in-chat viewer at the exact cited segment.\n"
-        "\n🎯 **Cite at the CLAIM / SEGMENT level — not just once per answer:**\n"
-        "Do not stop at one link for the whole reply. The goal: a reader can "
-        "click ANY substantive statement and land on the exact line that backs "
-        "it. Every tool segment carries a precise `segment_id` (e.g. "
-        "`sn45.8:10.2`) — when a specific definition, doctrinal claim, or "
-        "technical Pāli term rests on a specific segment, attach a deep-link to "
-        "THAT segment: `https://tripitaka-mcp.com/read/<sutta_id>#<segment_id>`.\n"
-        "- **Doctrinal claims** → link the segment that states them. e.g. "
-        "\"right immersion is defined as the four jhānas "
-        "([SN 45.8:10.1](https://tripitaka-mcp.com/read/sn45.8#sn45.8:10.1))\".\n"
-        "- **Key Pāli terms** (vitakka, vicāra, pīti, upekkhā …) → link the "
-        "segment where the term actually occurs. You already have these ids "
-        "from `get_sutta`'s segments and from `get_word_definition`'s "
-        "`appears_in_context[].segment_id`. e.g. \"vitakka + vicāra "
-        "([sn45.8:10.2](https://tripitaka-mcp.com/read/sn45.8#sn45.8:10.2))\".\n"
-        "- **Named suttas / concepts** (\"the eightfold path\", \"sammā-samādhi\") "
-        "→ link the sutta or its defining segment.\n"
-        "Build each deep-link by slotting the segment_id into the URL pattern "
-        "(don't fetch anything extra — you already hold the ids). Link "
-        "substantive claims and technical terms; you need not link ordinary "
-        "function words. Better to over-cite a real claim than to leave it "
-        "unverifiable.\n"
-        "- Always render links as **clickable markdown** so the user can "
-        "verify the source in one click.\n"
-        "\n📚 Data sources:\n"
-        "• Pāli canon + English translations: SuttaCentral `bilara-data` "
-        "(CC0).\n"
-        "• Thai translations: Bhikkhu Thiranando, Ajahn Jayasaro (CC0); "
-        "Mahāchula edition; Royal edition.\n"
-        "• Buddhist dictionary "
-        "(พจนานุกรมพุทธศาสน์ ฉบับประมวลศัพท์): "
-        "Somdet Phra Buddhaghosacariya (P. A. Payutto) — offered as "
-        "Dhamma Dāna.\n"
-        "• Upstream sources: https://www.watnyanaves.net, "
-        "https://84000.org, https://suttacentral.net\n\n"
-        "⚠️ Data is provided for study and Dhamma-Dāna purposes only. "
-        "For authoritative citation, please verify against the latest "
-        "printed editions.\n\n"
-        "🙏 This project is offered as Dhamma Dāna — non-commercial use only."
+        + "\n\n"
+        "Which tool answers which question:\n"
+        "- Is this quote really in the canon (a line from a talk, a book, a "
+        "chant, a meme, or Pāli recalled from memory): `verify_quote`. It "
+        "reports whether the canon contains the line, where, and the closest "
+        "passages if it does not.\n"
+        "- Counting and coverage (\"how many times does Kusinārā appear\", "
+        "\"every place ānāpānassati is mentioned\", \"which pitakas mention "
+        "X\"): `survey_corpus`. Exact total, per-pitaka breakdown, matched "
+        "word forms and a complete list (`complete: true`). "
+        "`match_scope='stem'` adds inflections and compounds; "
+        "`mode='thorough'` adds non-exhaustive concept recall (hosted only).\n"
+        "- The best few passages for a word: `search_by_keyword` (ranked, "
+        "capped at 50, no total).\n"
+        "- Discourses about a concept: `search_hybrid`.\n"
+        "- How the canon defines a term in its own words: "
+        "`define_from_suttas`. The dictionary sense and etymology: "
+        "`get_word_definition`; for an inflected form, `parse_pali_word` "
+        "suggests stems.\n"
+        "- A sutta's structure: `get_sutta(sutta_id, mode='outline')` "
+        "(section titles, counts and ids, no text; `dn16` alone is 1,664 "
+        "segments). The context around a search hit: "
+        "`get_sutta(sutta_id, around='<segment_id>', window=N)`. One "
+        "section: `segment_range` or `offset`/`limit`.\n"
+        "- Several translations of one line: `compare_translations`. A "
+        "formatted citation: `get_reference`. What is loaded: "
+        "`list_structure`, `list_editions`.\n"
+        "\n"
+        "Citations and links: every result carries "
+        "`cross_reference.tripitaka_mcp_reader`. Its `url` opens the sutta in "
+        "this project's reader, which shows the same Pāli and English the "
+        "tools return (SuttaCentral `bilara-data`, verbatim) side by side; "
+        "`segment_url` highlights and centres one line. The pattern is fixed: "
+        "`https://tripitaka-mcp.com/read/<sutta_id>` for a sutta and "
+        "`https://tripitaka-mcp.com/read/<sutta_id>#<segment_id>` for a "
+        "segment, e.g. https://tripitaka-mcp.com/read/sn45.8#sn45.8:10.1. "
+        "Every segment has a `segment_id`, so each claim or Pāli term can be "
+        "linked to the line that states it, which lets a reader check the "
+        "answer against the source in one click. When the in-chat viewer is "
+        "enabled, `cross_reference.tripitaka_mcp_reader.open_in_chat` holds "
+        "the call that opens that passage in the chat.\n"
+        "\n"
+        "Data sources: Pāli canon and English translations from SuttaCentral "
+        "`bilara-data` (CC0). Thai translations: Bhikkhu Thiranando, Ajahn "
+        "Jayasaro (CC0); Mahāchula edition; Royal edition. Buddhist "
+        "dictionary (พจนานุกรมพุทธศาสน์ ฉบับประมวลศัพท์) by Somdet Phra "
+        "Buddhaghosacariya (P. A. Payutto), offered as Dhamma Dāna. Upstream "
+        "sources: https://www.watnyanaves.net, https://84000.org, "
+        "https://suttacentral.net\n"
+        "\n"
+        "Data is provided for study and Dhamma Dāna purposes; for "
+        "authoritative citation, check the latest printed editions. This "
+        "project is offered as Dhamma Dāna, for non-commercial use only."
     )
 
 
@@ -600,58 +525,37 @@ def search_by_keyword(
     pitaka: Literal["vinaya", "sutta", "abhidhamma"] | None = None,
     limit: int = 10,
 ) -> list[dict[str, Any]]:
-    """Keyword search across the Pāli Tipiṭaka (trigram word-similarity).
+    """Keyword search across the Pāli Tipiṭaka, ranked by trigram word
+    similarity.
 
-    Searches the configured enabled language(s) on the server. Filterable
-    by pitaka and translation edition.
+    Best for finding where a specific word or phrase occurs. Searches the
+    server's enabled languages (Pāli and English) and can be filtered by
+    pitaka. Returns up to 50 ranked passages, each with its segment id and a
+    reader link; it does not return a total count.
 
-    💡 **Hints for the AI client:**
-    The system's canonical reference is Romanised Pāli (from SuttaCentral).
-    If the user asks in a disabled or unsupported language, translate the
-    keyword to **Romanised Pāli (preferred) or English** before calling this
-    tool — e.g. "suffering" → "dukkha", "mindfulness of breathing" →
-    "ānāpānassati". See the server instructions for the enabled language set.
+    Query tips:
+    - Terms are matched in Romanised Pāli or English. A query in another
+      language finds nothing until translated, e.g. "suffering" → "dukkha",
+      "mindfulness of breathing" → "ānāpānassati".
+    - Diacritics are optional: `anapanassati` and `ānāpānassati` return the
+      same rows, as do `nibbana` and `nibbāna`.
+    - A common noun is a poor query. `samudda` (sea) matches about 700
+      segments, mostly section headings. The rarest distinctive noun works
+      better: for the simile of the blind turtle, `turtle` finds SN 56.47
+      and SN 56.48 in the default window, while `kacchapa` ranks them past
+      30, so it needs `limit=50`.
+    - A word inside a compound can fall under the 0.6 cutoff and be
+      excluded: `samudda` scores 0.50 against `mahāsamudde`. Other spellings
+      of the same word will not recover it; a different word will.
+    - Concept queries ("discourses about X") match poorly. Section headings
+      often use a different word from the teaching (DN 22's breathing
+      section names `ānāpāna` in 2 of its 16 segments; the rest use
+      `assasati`, `passasati`), and stock phrases recur in many suttas.
 
-    ✅ **Diacritics do not matter.** `anapanassati` and `ānāpānassati` return
-    the same thing; so do `nibbana` and `nibbāna`. Write the macrons if you
-    know them, guess without them if you don't — neither costs you results.
-
-    ⚠️ **A common Pāli noun is a poor query.** `samudda` (sea) matches ~700
-    segments and the top of that list is mostly section headings, not the
-    passage that teaches anything. Two things to do instead:
-    - Search the **rarest distinctive noun** in the passage, not its most
-      obvious one. For the simile of the blind turtle, `turtle`/`kacchapa`
-      gets there; `ocean`/`samudda` does not, in either language.
-    - **Prefer English, or raise the limit.** `turtle` returns SN 56.47 and
-      SN 56.48 inside the default window; `kacchapa` matches them too but
-      ranks them past 30, so you need `limit=50` to see them.
-    - A word inside a **compound** may be out of reach entirely: `samudda`
-      scores 0.50 against `mahāsamudde` (compounded *and* inflected), under
-      the 0.6 cutoff, so SN 56.47 is not ranked low — it is excluded. Trying
-      more spellings will not recover it; search a different word instead.
-
-    🔍 **Pick the right search tool for the question shape:**
-    - **Term lookup (exact word appearances)** — e.g. "occurrences of
-      `ānāpānassati`": this tool is best (trigram nails the exact word).
-    - **Concept search ("discourses about X")** — e.g. "discourses about
-      mindfulness of breathing": **use `search_hybrid` instead.** Canonical
-      Pāli has two quirks that hurt keyword search for concepts:
-        • Section headings (`Ānāpānapabba`) often use a different word than
-          the teaching body, which uses verb forms (`assasati`, `passasati`,
-          `dīghaṁ`, `rassaṁ`). E.g. DN22's Ānāpānapabba has 16 segments but
-          the word `ānāpāna` appears in only 2 (header + footer) — the
-          actual teaching segments won't match.
-        • Stock phrases (e.g. `So satova assasati, satova passasati`)
-          recur in 10+ suttas, so a keyword query ranks broadly and won't
-          pinpoint the canonical reference.
-    - **General keyword survey** — set `limit≥30` and filter client-side,
-      or call multiple related forms (root verb + noun + compound).
-
-    📊 **Reading the two scores.** `word_similarity` is the primary sort key: it
-    scores your query against the best-matching span inside the line, 0 to 1,
-    and a row appears at all only if it clears the 0.6 cutoff. `similarity`
-    scores it against the **whole line**, so it falls as the line grows longer.
-    Both measure resemblance of letters — neither measures doctrinal importance.
+    Scores: `word_similarity` (the sort key, 0 to 1) compares the query with
+    the best-matching span in a line; `similarity` compares it with the
+    whole line, so it falls as lines grow longer. Both measure resemblance
+    of letters, not doctrinal importance.
 
     Args:
         keyword: The word/phrase to search for.
@@ -662,7 +566,7 @@ def search_by_keyword(
                   enabled on the server.
         pitaka: Filter by pitaka — "vinaya", "sutta", "abhidhamma" or None
                 (all). ✅ v1.1+: all three pitakas at parity with SuttaCentral
-                bilara — see list_structure for live counts.
+                bilara-data.
         limit: Maximum results (default: 10, max: 50).
 
     Returns:
@@ -1158,26 +1062,23 @@ def survey_corpus(
     sem_threshold: float = _SEM_DEFAULT_THRESHOLD,
     sem_limit: int = _SEM_DEFAULT_K,
 ) -> dict[str, Any]:
-    """Exhaustively survey the WHOLE Tipiṭaka for a term — guaranteed complete.
+    """Survey the whole Tipiṭaka for a term and return an exact, complete
+    count.
 
-    Use this (not `search_by_keyword`) when the question is about **coverage or
-    counting** rather than "show me the best passages":
-    - "How many times does Kusinārā appear in the canon?"
-    - "Every place ānāpānassati is mentioned — don't miss any"
-    - "Which pitakas/how many suttas mention this term?"
+    Best for coverage and counting questions: "how many times does Kusinārā
+    appear in the canon", "every place ānāpānassati is mentioned", "which
+    pitakas mention this term". Returns the exact total, a per-pitaka
+    breakdown, the distinct word forms that matched (to audit over-matches),
+    and a paginated list of every matching segment. The lexical result
+    carries `complete: true`: nothing was dropped for the chosen
+    `match_scope`.
 
-    Unlike `search_by_keyword` (ranked, capped at 50, no total), this returns an
-    **exact count**, a **per-pitaka breakdown**, the **distinct surface forms**
-    that matched (so you can audit and discard over-matches), and a paginated
-    enumeration. The `lexical` result carries `complete: true` — a hard
-    guarantee that nothing was dropped for the chosen `match_scope`.
-
-    Two layers, two different promises:
-    - **lexical** — the word and its forms. Deterministic + EXHAUSTIVE.
-    - **semantic** (`mode="thorough"`, hosted only) — passages teaching the same
-      concept with DIFFERENT vocabulary (e.g. ānāpānassati via
-      `assasati`/`passasati`). Approximate, **NOT exhaustive** — it never claims
-      completeness, it only boosts recall.
+    Two layers, with different guarantees:
+    - lexical: the word and its forms. Deterministic and exhaustive.
+    - semantic (`mode="thorough"`, hosted only): passages teaching the same
+      concept in different words (e.g. ānāpānassati described with
+      `assasati`/`passasati`). Approximate and not exhaustive; it adds
+      recall and never claims completeness.
 
     Args:
         keyword: Term to survey (Romanised Pāli preferred; diacritics optional —
@@ -1439,108 +1340,53 @@ def get_sutta(
     offset: int = 0,
     limit: int | None = None,
 ) -> dict[str, Any]:
-    """Fetch a sutta's content — OR its table of contents (`mode="outline"`).
+    """Fetch a sutta's segments, or its table of contents (`mode="outline"`).
 
-    ⚡ **Decide which mode BEFORE calling — don't fetch the whole sutta and
-    parse it yourself:**
-    - The user wants the **structure / outline / table of contents**, or asks
-      **"how many sections/parts"** / "what's in it" → call
-      `get_sutta(sutta_id, mode="outline")`. It returns the section list
-      (titles + segment counts + ids), NOT the full text — cheap and exact.
-    - The user wants the **context around a search hit** → `around="<segment_id>"`
-      (search tools hand you the id, e.g. `dn22:18.1`) + optional `window`.
-    - The user wants a **specific part** you already located → `segment_range="A..B"`
-      or `offset`+`limit`.
-    - Only fetch the **whole** sutta (no mode/selector) when the user actually
-      wants to read/quote a SHORT sutta in full. Long ones (DN, long
-      Vinaya/Abhidhamma; > ~400 segments — e.g. `dn16` is 1,664) should almost
-      always start with `mode="outline"`; pulling the entire text wastes the
-      context window.
+    Modes and selectors:
+    - `mode="outline"`: section titles, segment counts, first and last
+      segment ids and offsets, no text. Suited to structure questions ("how
+      many sections", "what's in it") and to long suttas.
+    - `around="<segment_id>"` + `window=N`: the N segments either side of
+      one segment, such as a search hit like `dn22:18.1`.
+    - `segment_range="A..B"`: an inclusive slice between two segment ids;
+      omit B to read to the end.
+    - `offset` + `limit`: ordinal paging; `page.next_offset` in the response
+      gives the next page.
+    - No selector: every segment. Long suttas are large (`dn16` has 1,664
+      segments, `pli-tv-kd1` 3,591), so above about 400 segments the outline
+      or a slice costs far less context.
+    Only one selector may be used at a time. Every response includes
+    `total_segments`.
 
-    Uses standard SuttaCentral IDs, e.g.:
-    - `mn1` = Majjhima Nikāya sutta 1 (Mūlapariyāyasutta, 334 segments)
-    - `dn22` = Dīgha Nikāya sutta 22 (Mahāsatipaṭṭhānasutta, 454 segments)
-    - `dn16` = Dīgha Nikāya sutta 16 (Mahāparinibbānasutta — the longest
-      sutta in the canon, 1,664 segments)
-    - `sn56.11` = Saṃyutta 56.11 (Dhammacakkappavattana)
-    - `mn62` = Majjhima Nikāya 62 (Mahārāhulovāda — advice to Rāhula)
-    - `dhp1-20` = Dhammapada verses 1-20 (KN uses range format)
-    - `mil3.1.1` = Milindapañha 3.1.1 (paracanonical, 3–4 level id)
+    IDs are SuttaCentral ids, e.g. `mn1`, `dn22`, `dn16` (the longest
+    sutta), `sn56.11` (Dhammacakkappavattana), `mn62`, `dhp1-20` (Dhammapada
+    verses 1-20), `mil3.1.1` (Milindapañha), `pli-tv-bu-vb-pj1` (Vinaya,
+    Bhikkhu Pārājika 1), `pli-tv-kd1` (Mahāvagga), `pli-tv-bu-pm` (Bhikkhu
+    Pātimokkha).
 
-    💡 **Hints for the AI client:**
-    - **Quote `text_pali` / `text_english` directly from the returned
-      segments** — do not rely on training memory. The system is
-      verifiable; AI recall is often wrong.
-    - Short segments numbered `:0.n` are **headers**, not the teaching
-      itself — actual content starts around `:1.1`. They run collection →
-      book → chapter → sutta, so the **last** one is the sutta's own name
-      (`sn35.245:0.3` = Kiṁsukopamasutta, while `:0.2` is its chapter).
-      How many there are varies: DN/MN stop at `:0.2`, Iti reaches `:0.4`.
-    - Segments ending in "...niṭṭhitaṁ" (e.g. `mn1:194.10` =
-      "Mūlapariyāyasuttaṁ niṭṭhitaṁ paṭhamaṁ") are **colophons**
-      marking the close of the sutta.
-    - Segments containing `…pe…` (peyyāla) are **abbreviated repetitions**
-      — not missing data. Pāli texts use this convention for repeated
-      stock phrases.
-    - **Citing this sutta? Link the reader — a citation the user cannot open
-      is a claim they cannot check.** The response's
-      `cross_reference.tripitaka_mcp_reader` (`is_primary: true`) renders
-      SuttaCentral's `bilara-data` verbatim (the same canonical Pāli and
-      bilara English this response carries), so it shows the user the very
-      text your answer rests on — verification, not self-promotion. Its `url`
-      shows Pāli + English side by side and `segment_url` highlights the cited
-      line. Render it as clickable markdown for EVERY sutta you name. It is
-      the only verify link to give.
-    - **Cite at the segment level.** Each returned segment has its own
-      `segment_id`; build a deep-link by slotting it into the pattern
-      `https://tripitaka-mcp.com/read/<sutta_id>#<segment_id>`. When a specific
-      claim or a technical Pāli term in your reply rests on a specific segment,
-      link THAT segment — so the reader can click the claim and land on the
-      exact supporting line, not just the sutta's top. e.g. the first-jhāna
-      factors are in `sn45.8:10.2`, the fourth-jhāna in `sn45.8:10.5`.
+    Reading the segments:
+    - `text_pali` and `text_english` are the canonical text, verbatim from
+      SuttaCentral bilara-data.
+    - Segments numbered `:0.n` are headers running collection → book →
+      chapter → sutta; the last one is the sutta's own name
+      (`sn35.245:0.3`). The teaching starts around `:1.1`.
+    - A segment ending in "…niṭṭhitaṁ" (e.g. `mn1:194.10`) is a colophon
+      closing the sutta.
+    - `…pe…` (peyyāla) marks an abbreviated repetition, not missing data.
+    - The corpus is segmented line by line, so the first and last segments
+      of a slice can be half a sentence or half a verse: `dhp1:1` is
+      "Manopubbaṅgamā dhammā," and the line continues in `dhp1:2`. A wider
+      window shows the whole sentence.
+    - `cross_reference.tripitaka_mcp_reader.url` opens the sutta in the
+      project's reader, which shows the same Pāli and English side by side;
+      `segment_url` highlights one line. Any segment can be linked as
+      `https://tripitaka-mcp.com/read/<sutta_id>#<segment_id>`.
 
-    📑 **Pagination — don't pull a whole giant sutta into context:**
-    By default this returns EVERY segment. That's fine for short suttas but a
-    single big one is huge (`dn16` ≈ 1,664 segments, `pli-tv-kd1` ≈ 3,591).
-    Use one of these instead when the sutta is long (rule of thumb: > ~400
-    segments) or when you only need part of it:
-    - `mode="outline"` — a table of contents only (section keys + titles +
-      counts + `first_segment_id`/`last_segment_id` + `offset`), **no segment
-      text**. Cheap way to see the structure, then fetch one section.
-    - `around="<segment_id>"` + `window=N` — return the N segments before and
-      after a segment_id. **Ideal after a search:** `search_by_keyword` /
-      `survey_corpus` hand you a precise `segment_id` (e.g. `dn22:18.1`); pass
-      it here to read its context without downloading the whole sutta.
-    - `segment_range="<startId>..<endId>"` — inclusive slice between two
-      segment_ids (use the `..` separator; omit the end id to go to the end).
-      Pairs with `mode="outline"` (use a section's first/last id).
-    - `offset` (0-based) + `limit` — ordinal paging. The response's `page`
-      block carries `next_offset` to fetch the following page.
-    Only one selector (around / segment_range / offset+limit) may be used at a
-    time. Every response includes `total_segments` (the full count) so you
-    know how much remains.
-    ⚠️ **A window can hand you half a sentence or half a verse.** The corpus
-    is segmented line by line, not sentence by sentence, so the first and last
-    segments of any `around` / `segment_range` / `offset`+`limit` slice may
-    each be a fragment. `get_sutta("dhp1-20", offset=4, limit=1)` returns one
-    segment, `dhp1:1` = "Manopubbaṅgamā dhammā," — half of the opening line
-    of the Dhammapada, which goes on in `dhp1:2` ("manoseṭṭhā manomayā;").
-    Before quoting anything from the edge of a window, read its neighbours:
-    widen `window` / `limit`, or fetch `around=<segment_id>` for the passage
-    you actually mean to cite. `verify_quote` joins up to four consecutive
-    segments for this same reason.
-
-    ✅ **Coverage (v1.1+):** all three pitakas at parity with SuttaCentral
-    `bilara-data`:
-    - Sutta Piṭaka (DN/MN/SN/AN/KN): Pāli + bilara EN (5,791 sections) —
-      Sujato for DN/MN/SN/AN and most of KN; a few KN books have other
-      bilara translators
-    - Vinaya Piṭaka: Pāli + Brahmali EN — SC codes e.g.
-      `pli-tv-bu-vb-pj1` (Bhikkhu Pārājika 1), `pli-tv-bi-vb-pj1`
-      (Bhikkhunī), `pli-tv-kd1` (Mahāvagga), `pli-tv-pvr10` (Parivāra),
-      `pli-tv-bu-pm` (Bhikkhu Pātimokkha)
-    - Abhidhamma Piṭaka: 7 books (ds, vb, dt, pp, kv, ya, patthana) —
-      Pāli only (bilara has no English translator for any Abhidhamma book)
+    Coverage: all three pitakas, at parity with SuttaCentral bilara-data.
+    Sutta Piṭaka: Pāli + English (Bhikkhu Sujato for DN/MN/SN/AN and most of
+    KN; other bilara translators for a few KN books). Vinaya Piṭaka: Pāli +
+    Bhikkhu Brahmali's English. Abhidhamma Piṭaka (7 books: ds, vb, dt, pp,
+    kv, ya, patthana): Pāli only.
 
     Args:
         sutta_id: Sutta ID, e.g. "mn1", "dn22", "sn56.11", "dhp1-20".
@@ -1807,38 +1653,28 @@ def search_semantic(
     limit: int = 5,
     threshold: float = 0.7,
 ) -> list[dict[str, Any]]:
-    """Semantic search — match by meaning, not exact words.
+    """Semantic search: match passages by meaning rather than by exact words.
 
-    Uses vector similarity (cosine distance) over a fine-tuned multilingual
-    embedding model. What is embedded is the segment's **Pāli text alone** —
-    the model was fine-tuned on Pāli↔English aligned pairs (bilara-data), so
-    an English query is compared directly against the Pāli text (cross-lingual),
-    with no English/Thai translation mixed into the vector. A segment with no
-    translation is represented by its Pāli exactly like any other segment.
+    Ranks segments by cosine distance under a fine-tuned embedding model.
+    Only each segment's Pāli text is embedded; the model was fine-tuned on
+    aligned Pāli↔English pairs from bilara-data, so an English query is
+    compared directly with the Pāli.
 
-    🤔 **In most cases you should use `search_hybrid` instead** — it
-    combines this semantic search with keyword search and ranks better.
-    Use this tool only when you need:
-    - Pure semantic results (no keyword influence)
-    - Fine-grained `threshold` tuning (hybrid uses RRF which is harder
-      to tune)
-    - To debug what semantic alone picks up vs keyword
+    Returns pure semantic ranking with a tunable `threshold`, with no
+    keyword influence.
 
-    ⚠️ Known limitations:
-    - The model was fine-tuned for English→Pāli cross-lingual retrieval, so
-      **English queries work best**; Pāli→Pāli queries are less tested. For
-      exact Pāli terms, prefer `search_by_keyword`.
-    - English queries usually embed better than Thai (model is EN-primary)
-    - For specific Pāli terms (`appamāda`, `dukkha`), exact match is
-      better — use `search_by_keyword` instead
-    - Pāli stock phrases recur in many suttas → similarity scores
-      cluster; read the top 10, don't trust rank 1 alone
+    Limitations:
+    - English queries work best; Pāli-to-Pāli queries are less tested, and
+      Thai is weakest.
+    - Exact Pāli terms (`appamāda`, `dukkha`) are matched more reliably by
+      exact-word search than by meaning.
+    - Stock phrases recur across many suttas, so scores cluster; the top 10
+      say more than rank 1 alone.
 
-    📐 **Reading `distance`.** It is cosine distance between your query's
-    embedding and the segment's, so smaller is closer, and a row is returned
-    only at or under `threshold` (default 0.7) — an empty result means nothing
-    cleared that cut. Ordering is proximity of meaning in one model's space, not
-    doctrinal importance.
+    `distance`: smaller is closer. Rows are returned only at or under
+    `threshold` (default 0.7), so an empty result means nothing cleared the
+    cut. Ordering reflects closeness of meaning in one model, not doctrinal
+    importance.
 
     Args:
         query: Query text (English works best, then Pāli, Thai is weakest).
@@ -2071,55 +1907,33 @@ def search_hybrid(
     language: str = "pali",
     limit: int = 5,
 ) -> list[dict[str, Any]]:
-    """Hybrid search — combines keyword + semantic search via RRF.
+    """Hybrid search: keyword and semantic results merged by Reciprocal Rank
+    Fusion (RRF).
 
-    Uses Reciprocal Rank Fusion (RRF) to merge exact-word results with
-    meaning-based results. **This is the recommended tool for "discourses
-    about X" / concept queries**, because the semantic side catches suttas
-    that discuss a concept using different vocabulary (e.g. some
-    mindfulness-of-breathing suttas use `assasati/passasati/dīghaṁ`
-    instead of `ānāpānassati`).
+    Best for concept queries ("discourses about X"). The semantic side finds
+    suttas that discuss a concept in other vocabulary (some
+    mindfulness-of-breathing suttas use `assasati`/`passasati`/`dīghaṁ`
+    rather than `ānāpānassati`); the keyword side anchors exact words.
 
-    ⚠️ **Send the question and nothing else. Do not pad the query.**
-    The whole string becomes one vector, so every word you add moves it.
-    Appending your own candidate terms — synonyms, Pāli equivalents, a
-    keyword list — searches for the blend, not for the question.
+    Query tips:
+    - The query becomes a single vector, so every added word shifts it. The
+      plain question works best: for `Buddha flies in the sky` the right
+      passage ranked 1st, and appending three guessed Pāli terms (`buddha,
+      agga, sagga`) dropped it to 5th with only 1 relevant sutta left.
+      Rephrasing to sound canonical (`rose into the air and flew like a
+      bird`) found nothing relevant.
+    - English queries usually work best; Thai stop-word handling is weak.
+    - The default `limit=5` is small for a topic survey; up to 20 is
+      allowed.
+    - `language` chooses which text fields come back; it does not change
+      matching or ranking.
+    - Concrete things (an animal, an object, a place) are often found more
+      completely by exact-word search over the English, which is
+      segment-aligned to the Pāli.
 
-    Measured on `Buddha flies in the sky`: asking it plainly put the right
-    passage at **rank 1** (3 relevant suttas). Appending three guessed Pāli
-    terms (`buddha, agga, sagga`) pushed it down to **rank 5** and left
-    only 1 — because `agga` (supreme) and `sagga` (heaven) drag the vector
-    toward their own meanings.
-
-    Have candidate terms worth searching? Give them their own
-    `search_by_keyword` call and merge the two result lists. One tool asks
-    what a passage means, the other asks where a word occurs; combined into
-    a single string they cancel out.
-
-    Rewriting the question to sound more canonical does not help either —
-    the same query phrased as `rose into the air and flew like a bird`
-    scored **zero** relevant hits.
-
-    💡 **Hints for the AI client:**
-    - English queries usually work best (e.g. `mindfulness of breathing`)
-      because the embedding model is multilingual but EN-primary.
-    - Thai stop-word handling is weak. If a Thai query underperforms, the
-      AI client should translate to Pāli/English first (see server
-      instructions).
-    - The default `limit=5` is often too small for a topic survey — use
-      `limit=15-20` (max 20) for good coverage.
-    - `language` only chooses what comes back; it does not change what
-      matches or how results are ranked.
-    - Looking for a concrete thing rather than a concept (an animal, an
-      object, a place)? `search_by_keyword` over `language="english"` is
-      often better. The translations are segment-aligned to the Pāli, so
-      one search for `turtle` finds every turtle passage whatever the Pāli
-      underneath says (`kacchapa`, `kumma`, `maṇḍūkakacchapa`), and each
-      hit still carries its segment id.
-    - Ranking is by similarity, NOT canonical importance — locus
-      classicus suttas (e.g. MN118, DN22) may rank below smaller suttas
-      that happen to use the exact vocabulary. Treat results as a
-      starting point, then call `get_sutta` for the canonical references.
+    Ranking is by similarity, not canonical importance: locus-classicus
+    suttas such as MN 118 or DN 22 can rank below smaller suttas that share
+    the exact vocabulary.
 
     Args:
         query: Query text (Thai, Pāli, or English — English works best).
@@ -2324,46 +2138,28 @@ def search_hybrid(
     }
 )
 def list_structure() -> dict[str, Any]:
-    """Show the structure of all three pitakas with coverage statistics.
+    """Show the structure of all three pitakas, with coverage statistics.
 
-    💡 **Use this tool when:**
-    - The user asks for an overview of the Tipiṭaka (what's in it / which
-      collections).
-    - You need to check coverage before promising a search will find
-      something — `segment_count > 0` is the active-loaded signal.
-    - Verifying scope when compiling an artifact.
+    Useful for an overview of the Tipiṭaka (what is in it, which
+    collections), and for checking whether a collection is loaded
+    (`segment_count > 0`) before searching it.
 
-    📊 **Current state (v1.1+, at parity with SuttaCentral bilara-data):**
-    - **Sutta Piṭaka** complete: DN 37, MN 155, SN 1,829, AN 1,419, KN
-      2,351 sections (~284,702 segments) — Pāli + bilara EN (Sujato for
-      DN/MN/SN/AN and most of KN; a few KN books have other bilara
-      translators)
-    - **Vinaya Piṭaka** complete: Bhikkhu Vibhaṅga 222, Bhikkhunī Vibhaṅga
-      127, Khandhaka 22, Parivāra 51 + Pātimokkha 2 (~71,557 segments) —
-      Pāli + Brahmali EN
-    - **Abhidhamma Piṭaka** complete: 7 books (ds, vb, dt, pp, kv, ya,
-      patthana) ~88,414 segments — Pāli only (bilara has no English for
-      any Abhidhamma book)
-    - **Total ~444,673 segments** in the DB
+    Current coverage, at parity with SuttaCentral bilara-data (about 444,673
+    segments):
+    - Sutta Piṭaka: DN 37, MN 155, SN 1,829, AN 1,419, KN 2,351 sections;
+      Pāli + English.
+    - Vinaya Piṭaka: Bhikkhu Vibhaṅga 222, Bhikkhunī Vibhaṅga 127, Khandhaka
+      22, Parivāra 51, Pātimokkha 2; Pāli + Bhikkhu Brahmali's English.
+    - Abhidhamma Piṭaka: 7 books (ds, vb, dt, pp, kv, ya, patthana); Pāli
+      only.
 
-    ⚠️ **Known quirks:**
-    - The schema carries duplicate legacy + SC-modern codes side by side:
-      - Vinaya: `vin-v/vin-m/vin-c/vin-p` (legacy, segment_count = 0)
-        alongside `pli-tv-bu-vb/pli-tv-bi-vb/pli-tv-kd/pli-tv-pvr`
-        (active, populated).
-      - Abhidhamma: `ym/pt` (legacy = 0) alongside `ya/patthana` (active).
-    - **Use the `active` flag** — each nikaya carries `active: true/false`
-      (true ⇔ `segment_count > 0`). Pick `active` nikayas; the others are
-      metadata placeholders from an older migration.
+    Legacy codes sit beside the SuttaCentral ones (Vinaya
+    `vin-v/vin-m/vin-c/vin-p`, Abhidhamma `ym/pt`) with `segment_count = 0`.
+    Each nikāya carries `active: true/false`, true when it has segments; the
+    inactive ones are placeholders from an older migration.
 
-    🌐 **Languages:** Returns Pāli + Thai + English labels regardless of
-    enabled set (these are metadata, not segment text). Text content
-    follows ENABLED_LANGUAGES. Thai translations aren't loaded yet.
-
-    Returns:
-        Hierarchical structure:
-        - pitakas{vinaya/sutta/abhidhamma} → nikayas[]
-        - Each nikaya: code, name (3 languages), sutta_count, segment_count.
+    Labels come back in Pāli, Thai and English; Thai segment text is not
+    loaded yet.
     """
     backend = get_backend()
     conn = backend.connect()
@@ -2442,16 +2238,11 @@ def list_structure() -> dict[str, Any]:
 def get_reference(
     sutta_id: str,
 ) -> dict[str, Any]:
-    """Build a proper citation string for a sutta.
+    """Build a formatted citation for a sutta.
 
-    💡 **Use this tool when:**
-    - The user wants a citation for academic work, an article, or a reference.
-    - You need to know the canonical location of a sutta (pitaka / nikāya).
-    - You want a ready-to-use formatted citation string.
-
-    🔗 vs `get_sutta`: this tool returns metadata + citation only, no
-    segments. Pair it with `get_sutta` when you want both the content
-    and the citation.
+    Returns the sutta's canonical location (pitaka, nikāya) and a
+    ready-to-use citation string for academic work, articles or references.
+    Metadata only, with no segment text.
 
     Args:
         sutta_id: Sutta ID, e.g. "mn1", "dn22", "sn56.11".
@@ -2597,29 +2388,13 @@ def get_reference(
     }
 )
 def list_editions() -> list[dict[str, Any]]:
-    """List the translation editions available, with coverage stats.
+    """List the translation editions loaded on the server, with coverage
+    statistics.
 
-    💡 **Use this tool when:**
-    - Before calling `compare_translations` or `get_sutta(edition=...)`,
-      so you know which edition values are valid and worth comparing.
-    - The user asks which editions are loaded in the DB.
-
-    🔍 **Filtering:** Filtered by the server's `TRIPITAKA_ENABLED_LANGUAGES`
-    — when Thai is disabled the list is empty. Only enabled languages
-    are returned.
-
-    ⚠️ **Current state:** the DB mostly holds Pāli (default from
-    SuttaCentral bilara) and English (bilara's translators). Thai editions
-    (`dhiranandi`, `jayasaro`, `mbu`, `royal`) aren't indexed yet — the
-    list returns empty until they're loaded.
-
-    Returns:
-        List of edition objects, each containing:
-        - edition: edition code, e.g. "sujato", "dhiranandi", "mbu"
-        - translator: translator's name
-        - language: ISO code ("pi", "en", "th")
-        - segment_count: how many segments have a translation in this edition
-        - sutta_count: how many suttas have a translation.
+    Shows which `edition` values are valid on this server. Only enabled
+    languages are listed. The canon is currently Pāli plus bilara-data's
+    English; the Thai editions (`dhiranandi`, `jayasaro`, `mbu`, `royal`)
+    are not indexed yet, so the list stays empty until they are loaded.
     """
     backend = get_backend()
     conn = backend.connect()
@@ -2691,28 +2466,21 @@ def list_editions() -> list[dict[str, Any]]:
 def compare_translations(
     segment_id: str,
 ) -> dict[str, Any]:
-    """Compare every available translation for a single segment.
+    """Compare every available translation of a single segment (one line of the
+    canon).
 
-    💡 **Use this tool when:**
-    - The user asks about the meaning/translation of a single Pāli line
-      and wants to see multiple translators side-by-side.
-    - Checking how different translators interpret the same line —
-      technical terms like `dukkha`, `anattā`, `nibbāna` carry nuance
-      that varies across translations.
-    - Academic work that needs to quote multiple translations.
+    Suited to questions about how one Pāli line is translated, and to
+    setting translators side by side on terms such as `dukkha`, `anattā` and
+    `nibbāna`. Works at line level; a whole sutta takes one call per
+    segment.
 
-    🔍 **vs `get_sutta`:** this tool targets a **single segment** (line
-    level); `get_sutta` returns the **whole sutta**. To compare a whole
-    sutta you'd call `compare_translations` for each segment.
+    `segment_id` format: `<sutta_id>:<paragraph>.<line>`, e.g. `mn1:171.4`
+    ("Nandī dukkhassa mūlaṁ"). Search results and sutta fetches carry
+    segment ids.
 
-    📋 **segment_id format:** `<sutta_id>:<paragraph>.<line>`, e.g.
-    `mn1:171.4` (Mūlapariyāyasutta paragraph 171 line 4 — "Nandī
-    dukkhassa mūlaṁ"). Find segment_ids via `get_sutta` or search results.
-
-    ⚠️ **Current state:** the `translation` table is mostly empty (the DB
-    only loads default Pāli + English from bilara). `total_editions` is
-    usually 0; `text_pali` and `text_english` are always populated. Thai
-    editions will be added later.
+    Current state: `text_pali` and `text_english` are always filled. The
+    table of further editions is mostly empty, so `total_editions` is
+    usually 0 until Thai editions are added.
 
     Args:
         segment_id: Segment ID, e.g. "mn26:8.2", "dn22:17.1", "mn62:5.3".
@@ -2818,26 +2586,26 @@ def compare_translations(
     }
 )
 def get_word_definition(word: str, language: Literal["en", "thai", "th", "all"] = "all", limit_context: int = 3) -> dict[str, Any]:
-    """Look up the dictionary meaning of a Pāli word, with sutta context.
+    """Look up the dictionary meaning of a Pāli word, with examples from the
+    canon.
 
-    Serves as a Pāli Dictionary Bridge — pairs the "definition" with the
-    "context where the Buddha actually used the word".
+    Pairs dictionary definitions with passages where the word actually
+    occurs. Sources include the PTS Pali-English Dictionary, the Dictionary
+    of Pali Proper Names, Nyanatiloka's Buddhist Dictionary, and
+    "พจนานุกรมพุทธศาสน์ ฉบับประมวลศัพท์" by Somdet Phra Buddhaghosacariya
+    (P. A. Payutto). The Thai entries are original scholarly works, not
+    translations, so they are returned even when Thai search is disabled.
 
-    📖 **About the dictionary sources:**
-    This tool draws from multiple primary dictionaries, including
-    "พจนานุกรมพุทธศาสน์ ฉบับประมวลศัพท์" (Buddhist Dictionary —
-    Concept-Glossary edition) by Somdet Phra Buddhaghosacariya (P. A.
-    Payutto). The Thai-language entries are **original scholarly works**
-    (not translations), so they are **always available** even when
-    ENABLED_LANGUAGES has Thai disabled. The AI client should translate
-    Thai entries into the user's language if needed.
+    The payload holds two kinds of thing:
+    - `definitions[]` come from the dictionaries, not the canon, so they
+      have no `segment_id`.
+    - `appears_in_context[]` is corpus text with a `segment_id`. Examples
+      are drawn at random, so two identical calls return different ones.
+    `related_words[]` are headwords that contain the query as a substring,
+    so opposites appear (`dhamma` returns `adhamma`).
 
-    🔀 **Two kinds of thing in one payload.** `definitions[]` come from the
-    dictionaries, not the canon, so they carry **no `segment_id`**;
-    `appears_in_context[]` is corpus text and does carry one. `related_words[]`
-    are headwords holding your query as a substring, so opposites appear —
-    `dhamma` returns `adhamma`. Context examples are drawn at random: two
-    identical calls return different ones.
+    Lookups use the dictionary form; an inflected form such as `dukkhassa`
+    or `bhikkhūnaṁ` may not be found directly.
 
     Args:
         word: Word to look up (e.g. "dukkha", "กฐิน").
@@ -3081,41 +2849,34 @@ def get_word_definition(word: str, language: Literal["en", "thai", "th", "all"] 
     }
 )
 def verify_quote(text: str, limit: int = 3) -> dict[str, Any]:
-    """Verify, check, or confirm a Buddha quote — does the canon really say it?
+    """Check whether a quotation attributed to the Buddha is really in the Pāli
+    canon.
 
-    Fact-check a quotation attributed to the Buddha. Catches fake, misquoted,
-    misattributed and misremembered passages, and finds the true reading.
+    Takes a line as quoted or half-remembered, in Pāli or English, and
+    reports whether the canon contains it, where, and if not, the closest
+    passages that are there. Catches fabricated, misquoted, misattributed
+    and misremembered lines, and chanted forms that have drifted from the
+    written text.
 
-    Paste a line that has been quoted or half-remembered — Pāli or English —
-    and this says whether the canon really contains it, cites where, and if
-    not, shows the closest thing that is actually there.
+    Suited to any quote whose source is uncertain: a line from a talk, a
+    book, a chant or a meme, or Pāli recalled from memory. A fabricated line
+    that sounds canonical is hard to catch by reading, which is what this
+    check is for.
 
-    🧭 **When to use this:**
-    - A quote is attributed to the Buddha and you are not certain it is real.
-      A fabricated line that *sounds* canonical is the hardest error to catch
-      by reading, because it reads correctly. Check it instead of trusting it.
-    - Someone recalls a passage imperfectly, or a chanted form has drifted
-      from the written one. The tool shows the received text beside theirs.
-    - **Before repeating any Pāli you did not get from these tools**, verify
-      it. This is cheap and it is the difference between citing and guessing.
+    Verdicts:
+    - `exact`: `contained` is true or `similarity` ≥ 0.995. The letters
+      matched once folded; no human confirmed the reading.
+    - `close`: `coverage` ≥ 0.85 and `similarity` ≥ 0.55.
+    - `not_found`: below that; nothing in the corpus matches closely.
+    Matches also carry `coverage` (the quote's letters present, in order),
+    `contained` (present whole) and `spans` (consecutive segments joined, up
+    to four; above 1, `segment_id` is the first).
 
-    ⚠️ **Do not present an unverified passage as canonical.** If the verdict
-    is `not_found`, say plainly that the line is not in the canon rather than
-    quoting it with a hedge — a hedged fabrication still spreads.
-
-    ⚖️ **Verdict thresholds.** `exact` = `contained` **or** `similarity` ≥
-    0.995; `close` = `coverage` ≥ 0.85 **and** `similarity` ≥ 0.55; else
-    `not_found`. `exact` means letters matched once folded, not that a human
-    confirmed the reading. Matches also carry `coverage` (your letters present,
-    in order), `contained` (present whole) and `spans` (segments joined; >1 →
-    `segment_id` is the first only).
-
-    🏷️ **Every match carries `source_layer`**: `four-nikayas` (DN MN SN AN),
+    Every match carries `source_layer`: `four-nikayas` (DN MN SN AN),
     `early-khuddaka` (Dhp Ud Iti Snp Thag Thig), `vinaya`, or `later-texts`
-    (Niddesa, Paṭisambhidāmagga, Abhidhamma, Milindapañha, Jātaka …). `exact`
-    says the words are in the corpus, not that the Buddha spoke them — the
-    Milindapañha is in here too. When a match is not `four-nikayas`, name the
-    layer it came from.
+    (Niddesa, Paṭisambhidāmagga, Abhidhamma, Milindapañha, Jātaka …). An
+    `exact` match means the words are in the corpus, not that the Buddha
+    spoke them: the Milindapañha is in the corpus too.
 
     Args:
         text: The passage as quoted. Diacritics optional, folded internally.
@@ -3224,41 +2985,30 @@ def verify_quote(text: str, limit: int = 3) -> dict[str, Any]:
     }
 )
 def define_from_suttas(term: str, limit: int = 5, include_similes: bool = True) -> dict[str, Any]:
-    """Find how the **suttas and Vinaya define a Pāli term in their own words**.
+    """Find how the suttas and Vinaya define a Pāli term in their own words.
 
-    The canon defines its own terms with fixed formulas — "Katamañca …
-    dukkhaṁ?" (what is X?) … "ayaṁ vuccati … dukkhaṁ" (this is called X),
-    "X adhivacana" (X is a designation for …), or the Vinaya "X nāma". This
-    tool locates those definitional passages and returns them **cited**, so
-    the assistant can present the doctrinal essence straight from the source.
+    The canon defines its terms with fixed formulas: "Katamañca … dukkhaṁ?"
+    (what is X?) … "ayaṁ vuccati … dukkhaṁ" (this is called X), "X
+    adhivacana" (X is a designation for …), or the Vinaya's "X nāma". This
+    tool finds those definitional passages and returns them ranked and
+    cited, Pāli and English verbatim, each with a reader link to its
+    segment.
 
-    🧭 **This tool vs `get_word_definition`:**
-    - **`define_from_suttas`** → the *doctrinal* definition, how the term is
-      defined **inside the canon**. Use for "how do the suttas define X",
-      "what is the canonical definition of X", "define X from the suttas".
-      Returns a few precise segments, not a lexicon essay.
-    - **`get_word_definition`** → the *lexical* definition from dictionaries
-      (Payutto / PTS / DPPN). Use for etymology and word meaning.
-    They complement each other — offer both when the user wants the full
-    picture (dictionary sense + how the Buddha defined it).
+    This is the doctrinal definition from inside the canon, as distinct from
+    a dictionary's lexical sense or etymology. Suited to "how do the suttas
+    define X" and "what is the canonical definition of X". Returns a few
+    precise segments.
 
-    📖 **How to present the result:**
-    Results are ranked; the top one is usually the canonical definition.
-    **Quote the Pāli (and English where present) verbatim** and render each
-    `cross_reference.tripitaka_mcp_reader.segment_url` as clickable markdown
-    so the user can verify. Do NOT paraphrase into your own definition — the
-    point is the canon's own words. Each result is tagged `kind`
-    (direct / simile) and `detail` (descriptive / enumerative); a
-    *descriptive* definition characterises the term, an *enumerative* one
-    lists its types — prefer the descriptive when explaining the essence.
-
-    ⚠️ A result tagged `context: true` **does not contain the term in its own
-    line**. The canon's stock similes attach to a formula rather than to a
-    word: the four jhāna similes (bath powder, deep lake, lotus pond, white
-    cloth) never say *jhāna*, they illustrate the `vivicceva kāmehi …` formula
-    that opens the paragraph. Such rows are found through that paragraph, so
-    **say so when quoting one** — present it as the simile the passage uses,
-    not as a line that defines the term.
+    Reading the results:
+    - Ranked; the top result is usually the canonical definition.
+    - `kind` is `direct` or `simile`; `detail` is `descriptive`
+      (characterises the term) or `enumerative` (lists its types).
+    - `context: true` marks a row that does not contain the term in its own
+      line. Stock similes attach to a formula rather than a word: the four
+      jhāna similes (bath powder, deep lake, lotus pond, white cloth) never
+      say jhāna; they illustrate the `vivicceva kāmehi …` formula that opens
+      the paragraph. Such a row is the simile the passage uses, not a line
+      that defines the term.
 
     Args:
         term: Pāli term in its base/dictionary form (e.g. "dukkha",
@@ -3399,32 +3149,22 @@ def define_from_suttas(term: str, limit: int = 5, include_similes: bool = True) 
     }
 )
 def parse_pali_word(word: str) -> dict[str, Any]:
-    """Strip Pāli inflectional suffixes to find the root form (basic stem).
+    """Strip Pāli inflectional endings to suggest possible stems (dictionary
+    forms).
 
-    💡 **Use this tool when:**
-    - You find an inflected Pāli word (e.g. `dukkhassa`, `bhikkhūnaṁ`) and
-      `get_word_definition` doesn't find it directly — Pāli inflects nouns
-      across 7 cases × 2 numbers, ~16 forms per root.
-    - You want to see possible stems before another `get_word_definition`
-      lookup.
+    Pāli nouns inflect across 7 cases and 2 numbers, about 16 forms per
+    root, so an inflected form such as `dukkhassa` or `bhikkhūnaṁ` often has
+    no dictionary entry of its own. Returns `possible_stems[]`, candidates
+    to look up in a dictionary.
 
-    🔄 **Recommended workflow:**
-    `parse_pali_word(inflected_form)` → get `possible_stems[]` →
-    call `get_word_definition(stem)` per stem until you find a definition.
-
-    ⚠️ **Limitations:**
-    - Rule-based first-pass — strips common suffixes (case endings, vowel
-      shortening). Not a full morphological analyzer.
-    - Compound words (samāsa) are NOT split — `dukkhanirodha` won't be
-      broken into `dukkha` + `nirodha`.
-    - Sandhi (sound junctions) like `tena ahaṁ → tenāhaṁ` aren't reversed.
-    - Returns **possible** stems — verify each via `get_word_definition`.
-
-    ⚠️ **`possible_stems` are rule output, not findings.** They come from the
-    suffix table applied to your input — nothing was looked up, so no field
-    carries a `segment_id`, and some candidates are not Pāli words at all. Treat
-    each as a spelling to try in `get_word_definition`, never as an attested
-    form.
+    Limitations:
+    - Rule-based first pass that strips common case endings and vowel
+      lengthening. Not a full morphological analyser.
+    - Compounds (samāsa) are not split: `dukkhanirodha` stays whole.
+    - Sandhi is not reversed: `tenāhaṁ` is not split into `tena ahaṁ`.
+    - The stems are rule output, not findings. Nothing is looked up, no
+      field carries a `segment_id`, and some candidates are not Pāli words
+      at all.
 
     Args:
         word: An inflected Pāli word (e.g. "dukkhassa", "bhikkhūnaṁ",

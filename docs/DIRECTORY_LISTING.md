@@ -38,7 +38,7 @@ Search by keyword, by meaning (semantic) or both (hybrid). Compare translations 
 Free and offered as Dhamma Dāna. No account, no sign-in, no cookies, no tracking. All tools are read-only. Open source (MIT) and self-hostable.
 ```
 
-Categories (1–5): Education, Research (เลือกจากที่ฟอร์มมีให้ที่ใกล้ที่สุด)
+Categories (1–5): Education, Nonprofit (ฟอร์มไม่มีหมวด Research)
 
 - Documentation URL: `https://tripitaka-mcp.com/install/`
 - Privacy policy URL: `https://tripitaka-mcp.com/privacy/`
