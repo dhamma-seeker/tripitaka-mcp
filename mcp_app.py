@@ -170,6 +170,7 @@ def register_mcp_app_ui(mcp, get_sutta, reader_base: str | None = None) -> list[
         name="open_sutta_viewer",
         app=AppConfig(resource_uri=UI_SUTTA_VIEWER),
         annotations={
+            "title": "Open Sutta Viewer",
             "readOnlyHint": True,
             "destructiveHint": False,
             "idempotentHint": True,
