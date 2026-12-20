@@ -80,7 +80,7 @@ code {
 <p class="subtitle">For the hosted Tripitaka MCP server at <code>mcp.tripitaka-mcp.com</code> and the apex site at <code>tripitaka-mcp.com</code>.</p>
 
 <div class="tldr">
-<strong>TL;DR.</strong> No accounts. No cookies. No analytics. No tracking. No personal data is stored beyond the IP-based rate limit counter, which is kept in memory and not logged. Queries are not persisted. This is a Dhamma Dāna service — there is no business interest in your data.
+<strong>TL;DR.</strong> No accounts. No cookies. No analytics. No tracking. No personal data is stored beyond short-lived, size-capped server logs. Queries are not persisted. This is a Dhamma Dāna service — there is no business interest in your data.
 </div>
 
 <h2>What we do not collect</h2>
@@ -94,8 +94,8 @@ code {
 
 <h2>What we do collect (and why)</h2>
 <ul>
-<li><strong>IP address — transiently, for rate limiting.</strong> The server enforces a per-IP rate limit (10 requests per 10 seconds, 60 requests per minute) to prevent abuse and keep the service available for everyone. The counter lives in memory at the proxy layer (Caddy) and expires per the rate-limit window; it is not persisted to disk or aggregated into a profile.</li>
-<li><strong>Standard HTTP access logs — short-term, operational only.</strong> Like any web server, our infrastructure (Caddy reverse proxy + the upstream MCP container) records access lines containing IP, timestamp, method, path, status code, response size, and User-Agent. These are retained for short-term debugging (defaulting to the container's log rotation, typically a few days) and are never aggregated, shared, sold, or used to build profiles.</li>
+<li><strong>IP address, transiently.</strong> Your IP address reaches Cloudflare and our servers because that is how HTTP works. The embeddable reader widget (<code>/read/embed/</code>) applies a per-IP rate limit to keep the service available for everyone; its counters live in memory at the proxy (Caddy), expire with the rate-limit window, and are not written to disk or built into a profile. The MCP endpoint itself has no per-IP limit at our proxy today; Cloudflare's own abuse protection may still throttle bursts.</li>
+<li><strong>Standard HTTP access logs — short-term, operational only.</strong> The application containers write operational log lines, which can include a client address, timestamp, method, path and status code. The Caddy proxy keeps no per-request access log. Logs are capped by size (at most about 30 MB per container, in three rotating files), so older lines are overwritten automatically, usually within days. They are never aggregated, shared, sold, or used to build profiles.</li>
 </ul>
 
 <h2>Third parties</h2>
@@ -106,7 +106,7 @@ code {
 </ul>
 
 <h2>Your rights</h2>
-<p>Because we hold no identifiable record of any user — no account, no profile, no cookie, no persistent identifier — there is no personal data we can retrieve, export, or delete on request. If you believe an interaction has produced data that should be deleted, please email the address below and we will investigate the relevant log window.</p>
+<p>Because we hold no identifiable record of any user — no account, no profile, no cookie, no persistent identifier — there is no personal data we can retrieve, export, or delete on request. If you believe an interaction has produced data that should be deleted, contact us as described below and we will investigate the relevant log window.</p>
 
 <h2>Children</h2>
 <p>The service is not directed at children under 13 and we do not knowingly collect data from anyone. Given that we collect almost nothing from any user, this is a low-risk surface in practice.</p>
@@ -117,7 +117,7 @@ code {
 <h2>Contact</h2>
 <p>For privacy questions, open a public issue at <a href="https://github.com/dhamma-seeker/tripitaka-mcp/issues">github.com/dhamma-seeker/tripitaka-mcp/issues</a> or email the maintainer through their GitHub profile. The project is <strong>offered as Dhamma Dāna</strong> — non-commercial, no business behind it, no marketing team.</p>
 
-<p class="last-updated">Last updated: 12 May 2026</p>
+<p class="last-updated">Last updated: 20 December 2026</p>
 
 <p class="legal-links"><a href="/">Home</a><span class="sep">·</span><a href="/terms/">Terms of Service</a><span class="sep">·</span><a href="https://github.com/dhamma-seeker/tripitaka-mcp">GitHub</a></p>
 
