@@ -361,7 +361,7 @@
       var scrollY = window.scrollY || docEl.scrollTop;
       var maxScroll = (docEl.scrollHeight - window.innerHeight) || 1;
       var pct = Math.max(0, Math.min(100, (scrollY / maxScroll) * 100));
-      if (progressBar) progressBar.style.width = pct + '%';
+      if (progressBar) progressBar.style.transform = 'scaleX(' + pct / 100 + ')';
       if (progressEl) progressEl.setAttribute('aria-valuenow', Math.round(pct));
       btnTop.disabled = scrollY < 50;
       btnBottom.disabled = scrollY > maxScroll - 50;

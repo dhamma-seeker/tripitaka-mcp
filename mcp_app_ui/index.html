@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tipiṭaka — Sutta Viewer</title>
 <style>
-  :root { color-scheme: light dark; }
+  /* The host paints the background, so this only carries inks and tints.
+     Same six-ray palette as reader/static/style.css: nīla marks what you can
+     act on, pīta the passage that was cited. */
+  :root {
+    color-scheme: light dark;
+    --accent: light-dark(#2c5188, #a3c1ec);
+    --accent-tint: light-dark(rgba(44,81,136,0.10), rgba(163,193,236,0.14));
+    --mark: light-dark(rgba(240,224,150,0.42), rgba(216,199,132,0.20));
+    --line: light-dark(rgba(44,72,110,0.18), rgba(170,195,230,0.20));
+    --glass: light-dark(rgba(255,255,255,0.80), rgba(26,35,46,0.84));
+    --ink: light-dark(#1d2731, #e5eaef);
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 16px;
@@ -22,21 +34,18 @@
     background: transparent; color: inherit; opacity: 0.75;
   }
   .chip.on {
-    background: rgba(83,74,183,0.12); border-color: rgba(83,74,183,0.55);
+    background: var(--accent-tint); border-color: var(--accent); color: var(--accent);
     opacity: 1; font-weight: 600;
   }
   .seg {
-    padding: 8px 10px; border-radius: 8px;
-    border-left: 3px solid transparent;
+    padding: 8px 12px; border-radius: 10px;
   }
   .seg + .seg { margin-top: 2px; }
   .seg:hover { background: rgba(127,127,127,0.07); }
   .seg.target {
-    background: rgba(214,158,46,0.14);
-    border-left-color: #d69e2e;
-    border-radius: 0;
+    background: var(--mark);
   }
-  .sid { font-size: 11px; opacity: 0.4; margin-bottom: 2px; }
+  .sid { font-size: 11px; opacity: 0.65; margin-bottom: 2px; }
   .pali { font-style: italic; }
   .en { opacity: 0.92; margin-top: 2px; }
   .tr-row {
@@ -75,10 +84,13 @@
   /* dictionary popover */
   .dict-popover {
     position: fixed; z-index: 100;
-    background: Canvas; color: CanvasText;
-    border: 1px solid rgba(127,127,127,0.28);
-    border-radius: 10px;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.20);
+    background: var(--glass); color: var(--ink);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 light-dark(rgba(255,255,255,0.85), rgba(255,255,255,0.10)),
+      0 20px 44px -18px rgba(20,35,60,0.45);
     width: 360px; max-height: 420px;
     display: flex; flex-direction: column; overflow: hidden;
   }
@@ -114,6 +126,9 @@
   .dict-msg { font-size: 13px; opacity: 0.6; padding: 2px 0; }
   .dict-err { color: #c0392b; opacity: 1; }
   .pali { cursor: text; }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .dict-popover { background: Canvas; color: CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
 </style>
 </head>
 <body>

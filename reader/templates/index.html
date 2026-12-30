@@ -73,10 +73,7 @@
       <a class="featured-card" href="/read/{{ s.sutta_id }}" data-cat="{{ cat.category|lower|replace(' ', '-') }}">
         <div class="featured-card-top">
           <code class="sid" title="{{ s.sutta_id|decode_sid }}">{{ s.sutta_id }}</code>
-          <span class="featured-badge">
-            {%- if cat.emoji %}<span class="featured-badge-emoji" aria-hidden="true">{{ cat.emoji }}</span>{% endif -%}
-            <span class="featured-badge-text">{{ cat.category }}</span>
-          </span>
+          <span class="featured-badge">{{ cat.category }}</span>
         </div>
         <div class="featured-card-title">
           <span class="t-pali" lang="pi">{{ s.title_pali }}</span>

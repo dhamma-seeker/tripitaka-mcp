@@ -15,44 +15,17 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<meta name="theme-color" content="#f3f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="/theme.css?v=1">
 <style>
-:root {
-    --bg: #fafaf7;
-    --fg: #1c1c1c;
-    --muted: #6b6b6b;
-    --accent: #8b6914;
-    --accent-dark: #6e520f;
-    --code-bg: #f0ede5;
-    --border: #e2dfd5;
-    --card-hover-bg: #fcfbf6;
-}
-* { box-sizing: border-box; }
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
-    font-size: 17px;
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
-}
 main {
     max-width: 880px;
     margin: 0 auto;
     padding: 2.5rem 1.5rem 4rem;
 }
-a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-a:hover { color: var(--accent-dark); }
-.back-home {
-    display: inline-block;
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.9rem;
-    margin-bottom: 1.5rem;
-}
-.back-home:hover { color: var(--accent); }
 h1 {
-    font-size: 2rem;
+    font-size: clamp(2rem, 6vw, 2.6rem);
     margin: 0 0 0.4rem;
     line-height: 1.15;
 }
@@ -66,20 +39,12 @@ h1 {
     color: var(--fg);
     font-size: 0.98rem;
 }
-.intro code {
-    background: var(--code-bg);
-    padding: 0.15em 0.45em;
-    border-radius: 4px;
-    font-size: 0.92em;
-}
 
 .case {
     position: relative;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1.5rem 1.6rem;
+    padding: 1.6rem 1.7rem;
     margin: 0 0 1.4rem;
-    background: var(--bg);
+    border-radius: var(--radius-l);
 }
 .case-badge-slot {
     position: absolute;
@@ -105,11 +70,9 @@ h1 {
     flex-shrink: 0;
 }
 .case-type {
-    font-size: 0.78rem;
+    font-size: 0.9rem;
     color: var(--accent);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 .case h2 {
     font-size: 1.2rem;
@@ -119,10 +82,9 @@ h1 {
 }
 .case-prompt {
     background: var(--code-bg);
-    border-left: 3px solid var(--accent);
-    padding: 0.85rem 1.1rem;
+    padding: 0.9rem 1.15rem;
     margin: 0.5rem 0 0.9rem;
-    border-radius: 0 4px 4px 0;
+    border-radius: var(--radius);
     font-style: italic;
     color: var(--fg);
     font-size: 0.97rem;
@@ -134,8 +96,6 @@ h1 {
     font-weight: 600;
     color: var(--accent);
     font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     display: block;
     margin-bottom: 0.3rem;
 }
@@ -151,11 +111,6 @@ h1 {
     color: var(--muted);
 }
 .case-tools code {
-    background: var(--code-bg);
-    padding: 1px 5px;
-    border-radius: 3px;
-    font-size: 0.88em;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
     color: var(--fg);
 }
 .case-screenshot {
@@ -164,13 +119,12 @@ h1 {
     width: 100%;
     height: auto;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius);
     background: var(--code-bg);
     cursor: zoom-in;
-    transition: opacity 0.15s, border-color 0.15s;
+    transition: border-color 150ms ease;
 }
 .case-screenshot:hover {
-    opacity: 0.92;
     border-color: var(--accent);
 }
 
@@ -189,8 +143,9 @@ h1 {
     overflow: hidden;
 }
 .lightbox::backdrop {
-    background: rgba(0, 0, 0, 0.88);
-    backdrop-filter: blur(2px);
+    background: rgba(16, 22, 29, 0.78);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
 }
 .lightbox[open] {
     display: flex;
@@ -209,7 +164,7 @@ h1 {
     cursor: default;
 }
 .lightbox-caption {
-    color: #fafaf7;
+    color: #f3f6f7;
     font-size: 0.88rem;
     max-width: 90vw;
     text-align: center;
@@ -223,7 +178,7 @@ h1 {
     top: 1rem;
     right: 1rem;
     background: rgba(255, 255, 255, 0.92);
-    color: var(--fg);
+    color: #1d2731;
     border: none;
     width: 44px;
     height: 44px;
@@ -240,10 +195,9 @@ h1 {
 }
 .lightbox-close:hover {
     background: #fff;
-    transform: scale(1.05);
 }
 .lightbox-hint {
-    color: rgba(250, 250, 247, 0.65);
+    color: rgba(243, 246, 247, 0.8);
     font-size: 0.78rem;
     margin: 0;
     letter-spacing: 0.03em;
@@ -255,8 +209,6 @@ h1 {
     flex-wrap: wrap;
     margin: 3rem 0 0;
     padding: 1.5rem 1.6rem;
-    background: var(--code-bg);
-    border-radius: 10px;
     align-items: center;
     justify-content: space-between;
 }
@@ -265,17 +217,6 @@ h1 {
     font-size: 0.98rem;
 }
 .cta-text strong { color: var(--accent); }
-.cta-btn {
-    display: inline-block;
-    background: var(--accent);
-    color: var(--bg);
-    padding: 0.75rem 1.3rem;
-    border-radius: 6px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.98rem;
-}
-.cta-btn:hover { background: var(--accent-dark); color: var(--bg); }
 
 .footer-note {
     margin: 2rem 0 0;
@@ -284,16 +225,6 @@ h1 {
     text-align: center;
     line-height: 1.7;
 }
-.legal-links {
-    text-align: center;
-    font-size: 0.85rem;
-    margin-top: 1.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-}
-.legal-links a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-.legal-links a:hover { color: var(--accent); }
-.legal-links .sep { color: var(--border); margin: 0 0.4em; }
 
 /* ── Hero / cover ── */
 .uc-hero {
@@ -304,7 +235,7 @@ h1 {
     margin: 0 auto 1.25rem;
 }
 .uc-hero-hd h1 {
-    font-size: 2rem;
+    font-size: clamp(2rem, 6vw, 2.6rem);
     margin: 0.5rem 0 0.3rem;
     line-height: 1.15;
 }
@@ -324,7 +255,6 @@ h1 {
 }
 .uc-hero-demo .mcd-outer {
     margin-bottom: 0;
-    border-radius: 10px 10px 0 0;
 }
 </style>
 </head>
@@ -380,7 +310,7 @@ Tools used: <code>search_hybrid</code> (one call, picks up varied vocabulary) �
 <code>get_sutta</code> on the top 3–5 matches → synthesis with all
 <code>cross_reference</code> URLs preserved as clickable links.
 </p>
-<img class="case-screenshot" src="01-anger-survey.png" alt="Claude reply on the left summarising suttas about anger with citations, SuttaCentral source page open on the right showing the verbatim Pāli — every quote is verifiable in one click" loading="lazy">
+<img class="case-screenshot" src="01-anger-survey.png" width="2032" height="1162" alt="Claude reply on the left summarising suttas about anger with citations, SuttaCentral source page open on the right showing the verbatim Pāli — every quote is verifiable in one click" loading="lazy">
 </article>
 
 <!-- 2. Translation comparison -->
@@ -405,7 +335,7 @@ Tools used: <code>search_by_keyword(dukkha)</code> for occurrences →
 <code>compare_translations</code> on segment-aligned text across editions →
 formatted side-by-side output.
 </p>
-<img class="case-screenshot" src="02-dukkha-comparison.png" alt="Side-by-side translation comparison: AI client output on the left showing dukkha rendered differently across editions, source page on the right with the canonical Pāli passage" loading="lazy">
+<img class="case-screenshot" src="02-dukkha-comparison.png" width="2032" height="1162" alt="Side-by-side translation comparison: AI client output on the left showing dukkha rendered differently across editions, source page on the right with the canonical Pāli passage" loading="lazy">
 </article>
 
 <!-- 3. Topical reading path -->
@@ -429,7 +359,7 @@ nikāyas, then fetches citations and a brief description for each.
 Tools used: <code>list_structure</code> → <code>search_hybrid</code> on the topic →
 <code>get_reference</code> for each of the 5 suttas chosen → pedagogical commentary.
 </p>
-<img class="case-screenshot" src="03-anapanassati-path.png" alt="AI client output building a 5-sutta reading path for mindfulness of breathing, ordered from gentle introduction to deeper practice, each step with citation and short context" loading="lazy">
+<img class="case-screenshot" src="03-anapanassati-path.png" width="3820" height="2098" alt="AI client output building a 5-sutta reading path for mindfulness of breathing, ordered from gentle introduction to deeper practice, each step with citation and short context" loading="lazy">
 </article>
 
 <!-- 4. Pāli word study -->
@@ -453,7 +383,7 @@ Tools used: <code>get_word_definition(jhāna)</code> (Payutto + PTS + DPPN) →
 <code>search_by_keyword</code> for occurrences → <code>get_sutta</code> on 5 contrasting
 passages → grouped output with context.
 </p>
-<img class="case-screenshot" src="04-jhana-study.png" alt="AI client output combining the Payutto dictionary entry for jhāna with five contrasting sutta passages where the Buddha uses the term, each with canonical citation" loading="lazy">
+<img class="case-screenshot" src="04-jhana-study.png" width="3820" height="2092" alt="AI client output combining the Payutto dictionary entry for jhāna with five contrasting sutta passages where the Buddha uses the term, each with canonical citation" loading="lazy">
 </article>
 
 <!-- 5. Locus classicus -->
@@ -477,7 +407,7 @@ academic-paper-ready form.
 Tools used: <code>search_hybrid(four noble truths)</code> → <code>get_sutta(sn56.11)</code>
 for full text → <code>get_reference</code> for the formatted citation string.
 </p>
-<img class="case-screenshot" src="05-four-noble-truths.png" alt="AI client identifying Dhammacakkappavattana Sutta (SN 56.11) as the canonical origin of the Four Noble Truths, with a get_sutta tool call visible and a formatted citation block below" loading="lazy">
+<img class="case-screenshot" src="05-four-noble-truths.png" width="1189" height="1162" alt="AI client identifying Dhammacakkappavattana Sutta (SN 56.11) as the canonical origin of the Four Noble Truths, with a get_sutta tool call visible and a formatted citation block below" loading="lazy">
 </article>
 
 <!-- 6. Concept bridge -->
@@ -502,7 +432,7 @@ Tools used: <code>search_hybrid</code> for each concept → intersect candidates
 canonical bridge identified → <code>get_sutta</code> for the bridge sutta + supporting
 references.
 </p>
-<img class="case-screenshot" src="06-paticcasamuppada-anatta.png" alt="AI client identifying the canonical sutta that bridges dependent origination (paṭiccasamuppāda) and not-self (anattā), with supporting passages and verifiable citations" loading="lazy">
+<img class="case-screenshot" src="06-paticcasamuppada-anatta.png" width="1189" height="1162" alt="AI client identifying the canonical sutta that bridges dependent origination (paṭiccasamuppāda) and not-self (anattā), with supporting passages and verifiable citations" loading="lazy">
 </article>
 
 <!-- 7. Canonical self-definitions -->
@@ -591,7 +521,7 @@ Project offered as <em>Dhamma Dāna</em> — free, non-commercial use only.
   closeBtn.addEventListener('click', function () { dialog.close(); });
 })();
 </script>
-<script src="/demo.js"></script>
+<script src="/demo.js?v=2"></script>
 <script>
   var badgeSlot = document.getElementById('case07-badge');
   if (badgeSlot && window.mcpCreditBadge) {
