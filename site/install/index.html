@@ -16,59 +16,28 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png">
+<meta name="theme-color" content="#f3f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="/theme.css?v=1">
 <style>
-:root {
-    --bg: #fafaf7;
-    --fg: #1c1c1c;
-    --muted: #6b6b6b;
-    --accent: #8b6914;
-    --accent-dark: #6e520f;
-    --code-bg: #f0ede5;
-    --border: #e2dfd5;
-    --card-hover-bg: #fcfbf6;
-}
-* { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
-    font-size: 17px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-}
 main {
     max-width: 920px;
     margin: 0 auto;
     padding: 2rem 1.5rem 4rem;
 }
-a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-a:hover { color: var(--accent-dark); }
-.back-home {
-    display: inline-block;
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.9rem;
-    margin-bottom: 1.5rem;
-}
-.back-home:hover { color: var(--accent); }
 .install-header .brand-mark {
     display: block;
-    width: 96px;
-    height: 96px;
+    width: 88px;
+    height: 88px;
     margin: 0 0 1.1rem;
     padding: 10px;
-    background: var(--code-bg);
-    border: 1px solid var(--border);
     border-radius: 22px;
-    box-shadow: 0 3px 14px rgba(139, 105, 20, 0.12);
     image-rendering: pixelated;
     image-rendering: crisp-edges;
-    box-sizing: border-box;
 }
 .install-header h1 {
-    font-size: 2.2rem;
+    font-size: clamp(2rem, 6vw, 2.6rem);
     margin: 0 0 0.65rem;
     line-height: 1.15;
 }
@@ -76,12 +45,6 @@ a:hover { color: var(--accent-dark); }
     font-size: 1.05rem;
     color: var(--fg);
     margin: 0 0 0.5rem;
-}
-.install-header code {
-    background: var(--code-bg);
-    padding: 0.15em 0.45em;
-    border-radius: 4px;
-    font-size: 0.94em;
 }
 .endpoint-summary {
     color: var(--muted);
@@ -101,24 +64,15 @@ a:hover { color: var(--accent-dark); }
     margin: 0 0 2.5rem;
 }
 .client-card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     padding: 1.4rem 1.4rem 1.25rem;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
     text-decoration: none;
     color: inherit;
     cursor: pointer;
     font: inherit;
     text-align: left;
-    transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
     width: 100%;
-}
-.client-card:hover {
-    border-color: var(--accent);
-    background: var(--card-hover-bg);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
 }
 .client-name {
     font-size: 1.2rem;
@@ -139,22 +93,15 @@ a:hover { color: var(--accent-dark); }
     line-height: 1.5;
 }
 .client-hint code {
-    background: var(--code-bg);
-    padding: 1px 5px;
-    border-radius: 3px;
-    font-size: 0.92em;
     color: var(--fg);
-    font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 }
 .client-card.copied .client-action::after {
     content: " — copied ✓";
-    color: var(--accent-dark);
+    color: var(--accent-hover);
 }
 
 /* --- Help accordion + escape hatches -------------------------------------*/
 .install-help {
-    background: var(--code-bg);
-    border-radius: 8px;
     padding: 1rem 1.4rem;
     margin: 0 0 2rem;
     font-size: 0.95rem;
@@ -171,11 +118,6 @@ a:hover { color: var(--accent-dark); }
 .install-help p { margin: 0.5rem 0; color: var(--muted); }
 .install-help ul { margin: 0.5rem 0 0.5rem 1.25rem; padding: 0; color: var(--muted); }
 .install-help li { margin: 0.35rem 0; }
-.install-help code, .install-help pre {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-}
 .install-help code {
     padding: 1px 5px;
     font-size: 0.92em;
@@ -200,11 +142,6 @@ a:hover { color: var(--accent-dark); }
 }
 .local-intro { color: var(--fg); font-size: 1rem; margin: 0 0 1.15rem; }
 .local-intro code, .local-note code {
-    background: var(--code-bg);
-    padding: 1px 5px;
-    border-radius: 3px;
-    font-size: 0.9em;
-    font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
     color: var(--fg);
 }
 .local-note {
@@ -223,16 +160,6 @@ a:hover { color: var(--accent-dark); }
 }
 .install-footer a { color: var(--muted); text-decoration: underline; }
 .install-footer a:hover { color: var(--accent); }
-.legal-links {
-    text-align: center;
-    font-size: 0.85rem;
-    margin-top: 1.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-}
-.legal-links a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-.legal-links a:hover { color: var(--accent); }
-.legal-links .sep { color: var(--border); margin: 0 0.4em; }
 </style>
 </head>
 <body>

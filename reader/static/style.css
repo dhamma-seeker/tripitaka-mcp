@@ -1,41 +1,156 @@
+/* ==========================================================================
+   Chabbaṇṇaraṁsi: the six rays, on glass
+   --------------------------------------------------------------------------
+   Four of the six colours come with their own natural reference in the canon
+   (DN 16:3.29–3.32), so the palette is pitched to those things, not to paint:
+
+     nīla        flax flower       every link, button and active state
+     pīta        kaṇikāra flower   the passage you were sent to, marks
+     lohita      scarlet mallow    small accents
+     odāta       morning star      the page itself
+     mañjeṭṭha   madder root       small accents
+     pabhassara  all of them, lit  the glass: clear, taking colour from behind
+
+   No gold. Text is always ink on glass, never one of the pale rays.
+
+   This block is kept twice, in reader/static/style.css and site/theme.css,
+   because the reader container has to render without the static site next to
+   it. Change one, change the other.
+   ========================================================================== */
 :root {
-  --bg: #fafaf7;
-  --fg: #1c1c1c;
-  --muted: #6b6b6b;
-  --accent: #8b6914;
-  --pali-fg: #2c2820;
-  --english-fg: #4a4a4a;
-  --border: #e2dfd5;
-  --highlight: #fff4d6;
-  --code-bg: #f0ede5;
-  /* Category tints — low-saturation so the page stays scholarly. Each is
-     a slightly darker shade than --accent (light mode) so left rails
-     register at a glance without competing with the gold accent. */
-  --cat-start:    #5e8a5e;   /* sage green — beginnings */
-  --cat-pivotal:  #8b6914;   /* same as --accent — biographical anchor */
-  --cat-practice: #5d7da0;   /* dusty blue — calm */
-  --cat-foundation:#8067a0;  /* muted violet — philosophical depth */
+  color-scheme: light dark;
+
+  --nila: #5b7fb5;
+  --pita: #dcc777;
+  --lohita: #c0675f;
+  --odata: #ffffff;
+  --manjettha: #d08e6b;
+
+  --bg: #f3f6f7;
+  --fg: #1d2731;
+  --muted: #44505d;
+  --accent: #2c5188;
+  --accent-hover: #21406f;
+  --on-accent: #ffffff;
+  --pali-fg: #1b2a3f;
+  --english-fg: #3d4955;
+
+  --border: rgba(44, 72, 110, 0.15);
+  --control-border: rgba(44, 72, 110, 0.62);
+  --code-bg: rgba(60, 95, 145, 0.08);
+  --highlight: rgba(70, 110, 170, 0.10);
+  --mark: rgba(240, 224, 150, 0.42);
+
+  --glass: rgba(255, 255, 255, 0.52);
+  --glass-strong: rgba(255, 255, 255, 0.76);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --glass-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 1px 2px rgba(36, 60, 95, 0.05),
+    0 12px 32px -18px rgba(36, 60, 95, 0.28);
+  --glass-shadow-lift:
+    inset 0 1px 0 var(--glass-edge),
+    0 2px 4px rgba(36, 60, 95, 0.06),
+    0 20px 44px -18px rgba(36, 60, 95, 0.38);
+  --glass-blur: blur(18px) saturate(150%);
+
+  --aura:
+    radial-gradient(58vmax 48vmax at 4% -6%, rgba(91, 127, 181, 0.31), transparent 70%),
+    radial-gradient(44vmax 34vmax at 58% -12%, rgba(226, 208, 132, 0.34), transparent 70%),
+    radial-gradient(46vmax 46vmax at 106% 24%, rgba(200, 112, 104, 0.22), transparent 70%),
+    radial-gradient(52vmax 44vmax at 92% 108%, rgba(214, 148, 112, 0.26), transparent 70%),
+    radial-gradient(50vmax 40vmax at -8% 104%, rgba(91, 127, 181, 0.20), transparent 70%);
+  --rays: linear-gradient(90deg,
+    var(--nila), var(--pita) 24%, var(--lohita) 46%,
+    var(--odata) 64%, var(--manjettha) 82%, var(--nila));
+
+  --radius-s: 8px;
+  --radius: 14px;
+  --radius-l: 20px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16140f;
-    --fg: #e8e6e0;
-    --muted: #9a9690;
-    --accent: #d4b04a;
-    --pali-fg: #ece9dd;
-    --english-fg: #b8b4a8;
-    --border: #2e2a22;
-    --highlight: #3a2f15;
-    --code-bg: #221f17;
-    --cat-start:    #8db58d;
-    --cat-pivotal:  #d4b04a;
-    --cat-practice: #9bb4d4;
-    --cat-foundation:#b89dd4;
+    --nila: #7fa3d8;
+    --pita: #d8c784;
+    --lohita: #d58880;
+    --odata: #e9eef3;
+    --manjettha: #d9a283;
+
+    --bg: #10161d;
+    --fg: #e5eaef;
+    --muted: #adb8c4;
+    --accent: #a3c1ec;
+    --accent-hover: #bdd3f3;
+    --on-accent: #10203a;
+    --pali-fg: #eef3f8;
+    --english-fg: #bdc7d1;
+
+    --border: rgba(170, 195, 230, 0.16);
+    --control-border: rgba(170, 195, 230, 0.52);
+    --code-bg: rgba(160, 190, 235, 0.10);
+    --highlight: rgba(140, 175, 230, 0.13);
+    --mark: rgba(216, 199, 132, 0.20);
+
+    --glass: rgba(32, 43, 56, 0.55);
+    --glass-strong: rgba(26, 35, 46, 0.80);
+    --glass-edge: rgba(255, 255, 255, 0.10);
+    --glass-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 12px 32px -18px rgba(0, 0, 0, 0.7);
+    --glass-shadow-lift:
+      inset 0 1px 0 var(--glass-edge),
+      0 20px 44px -18px rgba(0, 0, 0, 0.85);
+
+    --aura:
+      radial-gradient(58vmax 48vmax at 4% -6%, rgba(91, 127, 181, 0.30), transparent 70%),
+      radial-gradient(44vmax 34vmax at 58% -12%, rgba(200, 180, 110, 0.10), transparent 70%),
+      radial-gradient(46vmax 46vmax at 106% 24%, rgba(192, 103, 95, 0.15), transparent 70%),
+      radial-gradient(52vmax 44vmax at 92% 108%, rgba(208, 142, 107, 0.13), transparent 70%),
+      radial-gradient(50vmax 40vmax at -8% 104%, rgba(91, 127, 181, 0.16), transparent 70%);
+  }
+}
+
+/* Glass is a preference, not a requirement: solid surfaces on request. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass: #ffffff;
+    --glass-strong: #ffffff;
+    --glass-blur: none;
+    --aura: none;
+    --border: rgba(44, 72, 110, 0.5);
+  }
+}
+@media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce),
+       (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --glass: #1a232e;
+    --glass-strong: #1a232e;
+    --border: rgba(170, 195, 230, 0.5);
   }
 }
 
 * { box-sizing: border-box; }
+
+/* The light behind the glass. Fixed and still: it is read through all day,
+   so it neither scrolls nor animates. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--aura);
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
 
 body {
   margin: 0;
@@ -47,14 +162,27 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+a { color: var(--accent); text-underline-offset: 2px; }
+
 .site-header {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  background: var(--glass);
   flex-wrap: wrap;
+}
+
+/* The six rays as one hairline. The only place all of them appear together. */
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--rays);
+  opacity: 0.7;
 }
 
 .search-mini {
@@ -65,20 +193,19 @@ body {
 
 .search-mini input {
   width: 100%;
-  background: var(--code-bg, var(--bg));
+  min-height: 40px;
+  background: var(--glass-strong);
   color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 5px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  padding: 6px 16px;
   font: inherit;
-  font-size: 13px;
-  transition: border-color 0.12s ease, background 0.12s ease;
+  font-size: 14px;
+  transition: border-color 150ms ease;
 }
 
 .search-mini input:focus {
-  outline: none;
   border-color: var(--accent);
-  background: var(--bg);
 }
 
 @media (max-width: 600px) {
@@ -111,24 +238,30 @@ body {
 }
 
 .site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
   color: var(--muted);
   text-decoration: none;
-  margin-left: 16px;
   font-size: 14px;
+  transition: color 150ms ease, background-color 150ms ease;
 }
 
-.site-nav a:hover { color: var(--accent); }
+.site-nav a:hover {
+  color: var(--accent);
+  background: var(--highlight);
+}
 
 .container {
-  max-width: 760px;
+  max-width: 800px;
   margin: 0 auto;
-  padding: 32px 24px 64px;
+  padding: 40px 24px 72px;
 }
 
 .sutta-head {
-  margin-bottom: 32px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
 }
 
 .breadcrumb {
@@ -152,17 +285,20 @@ body {
   color: var(--muted);
   text-decoration: none;
   font-weight: 600;
-  border-radius: 3px;
+  border-radius: 5px;
   user-select: none;
 }
 
 .breadcrumb .bc-sutta-nav:hover {
   color: var(--accent);
-  background: var(--code-bg, var(--bg));
+  background: var(--code-bg);
 }
 
 .title-pali {
-  font-size: 28px;
+  font-size: clamp(21px, 6.2vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
   font-weight: 600;
   margin: 0 0 4px;
   color: var(--pali-fg);
@@ -186,15 +322,15 @@ body {
 .meta a:hover { text-decoration: underline; }
 
 .cite-btn {
-  background: transparent;
+  background: var(--glass-strong);
   color: var(--accent);
   border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 2px 8px;
+  border-radius: 999px;
+  padding: 4px 12px;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
 }
 
 .cite-btn:hover {
@@ -205,32 +341,37 @@ body {
 .cite-btn-ok,
 .cite-btn-ok:hover {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
   border-color: var(--accent);
+}
+
+/* The sheet the text is read on: the thickest glass on the page, no blur of
+   its own (nothing moves behind it, and DN 16 is 1,664 segments tall). */
+.segments {
+  padding: 12px 16px 12px 4px;
+  background: var(--glass-strong);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--glass-shadow);
 }
 
 .segment {
   position: relative;
-  padding: 12px 0 12px 56px;
+  padding: 12px 8px 12px 60px;
   scroll-margin-top: 40vh;
-  transition: background 0.4s ease, border-left-color 0.4s ease;
-  border-left: 4px solid transparent;
+  border-radius: var(--radius-s);
+  transition: background-color 200ms ease;
 }
 
 .segment:target {
-  background: var(--highlight);
-  border-left-color: var(--accent);
-  border-radius: 0 4px 4px 0;
-  padding-left: 60px;
-  padding-right: 12px;
-  margin-right: -8px;
-  animation: target-pulse 1.6s ease-out 1;
+  background: var(--mark);
+  animation: target-arrive 1.2s var(--ease-out) 1;
 }
 
-@keyframes target-pulse {
-  0%   { background: var(--bg); border-left-color: transparent; }
-  20%  { background: var(--highlight); border-left-color: var(--accent); }
-  100% { background: var(--highlight); border-left-color: var(--accent); }
+/* Colour only, so it stays on under reduced motion: it answers "which line
+   was I sent to?" */
+@keyframes target-arrive {
+  from { background-color: transparent; }
 }
 
 .seg-anchor {
@@ -243,8 +384,8 @@ body {
   color: var(--muted);
   text-decoration: none;
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-  opacity: 0.5;
-  transition: opacity 0.15s;
+  opacity: 0.85;
+  transition: opacity 150ms ease;
 }
 
 .segment:hover .seg-anchor,
@@ -256,7 +397,7 @@ body {
   margin: 0 0 6px;
   color: var(--pali-fg);
   font-style: italic;
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .text-english {
@@ -292,32 +433,34 @@ body {
 .segment-nav button {
   width: 44px;
   height: 44px;
-  background: var(--bg);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border);
   border-radius: 50%;
   color: var(--fg);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--glass-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  transition: border-color 150ms ease, color 150ms ease, opacity 150ms ease, transform 160ms var(--ease-out);
 }
 
 .segment-nav button:hover:not(:disabled) {
-  background: var(--code-bg, var(--bg));
-  border-color: var(--fg);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .segment-nav button:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.95);
 }
 
 .segment-nav button:disabled {
-  opacity: 0.35;
+  opacity: 0.45;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -331,9 +474,11 @@ body {
    ----------------------------------------------------------------------- */
 
 .segment.is-focused {
-  background: var(--code-bg, transparent);
-  border-radius: 4px;
+  background: var(--highlight);
 }
+
+/* Sent here and focused: the "sent here" colour wins. */
+.segment.is-focused:target { background: var(--mark); }
 
 /* Subtle dotted underline — low contrast so it doesn't distract from
    reading. Offset shifts the line below the diacritic descenders so it
@@ -355,7 +500,7 @@ body {
 
 .text-pali::selection {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 
 /* --- Dictionary discoverability hints (persistent + one-time) --- */
@@ -371,10 +516,10 @@ body {
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   font-size: 11px;
   font-style: normal;
-  background: var(--code-bg, var(--bg));
+  background: var(--code-bg);
   border: 1px solid var(--border);
   border-bottom-width: 2px;
-  border-radius: 3px;
+  border-radius: 5px;
   padding: 0 4px;
   color: var(--fg);
 }
@@ -384,12 +529,11 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin: 16px 0 0;
+  margin: 16px 0 12px;
   padding: 12px 16px;
-  background: var(--code-bg, #fafaf7);
+  background: var(--code-bg);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: 4px;
+  border-radius: var(--radius);
   font-size: 14px;
   line-height: 1.5;
   color: var(--fg);
@@ -417,9 +561,10 @@ body {
   background: transparent;
   border: 1px solid var(--border);
   color: var(--muted);
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 3px;
+  font-size: 13px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -434,11 +579,13 @@ body {
   z-index: 100;
   max-width: 380px;
   min-width: 240px;
-  background: var(--bg);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
   color: var(--fg);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow-lift);
   font-size: 14px;
   line-height: 1.5;
   overflow: hidden;
@@ -446,11 +593,10 @@ body {
 
 .wp-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  background: var(--code-bg, var(--bg));
+  padding: 4px 4px 4px 14px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -468,7 +614,9 @@ body {
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  padding: 0 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
 }
 
 .wp-close:hover { color: var(--fg); }
@@ -486,7 +634,7 @@ body {
 .wp-lemma {
   margin: -12px -14px 12px;
   padding: 8px 14px;
-  background: var(--code-bg, var(--bg));
+  background: var(--code-bg);
   border-bottom: 1px solid var(--border);
   font-size: 12px;
   color: var(--muted);
@@ -543,40 +691,46 @@ body {
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   font-style: italic;
   font-size: 12px;
-  background: var(--code-bg, var(--bg));
+  background: var(--code-bg);
   padding: 1px 4px;
-  border-radius: 2px;
+  border-radius: 5px;
 }
 
 /* --- In-sutta filter --- */
 
 .in-sutta-filter {
   position: sticky;
-  top: 0;
+  top: 10px;
   z-index: 10;
-  background: var(--bg);
-  padding: 8px 0;
-  margin: 0 0 12px;
-  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  padding: 6px;
+  margin: 0 0 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
 }
 
 .in-sutta-filter input {
   flex: 1;
-  background: var(--code-bg, var(--bg));
+  min-width: 0;
+  min-height: 40px;
+  background: var(--glass-strong);
   color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-s);
   padding: 6px 12px;
   font: inherit;
   font-size: 14px;
-  transition: border-color 0.12s ease;
+  transition: border-color 150ms ease;
 }
 
 .in-sutta-filter input:focus {
-  outline: none;
   border-color: var(--accent);
 }
 
@@ -587,8 +741,8 @@ body {
   white-space: nowrap;
 }
 
-/* Prev/next-sutta arrows inside the sticky filter row. Compact (28×28) so
-   the filter input keeps as much horizontal room as possible on mobile.
+/* Prev/next-sutta arrows inside the sticky filter row. 40×40 for
+   touch.
    .is-disabled span renders the edge case (first/last sutta in book) at
    reduced opacity to preserve layout width — avoids the filter input
    jumping wider when a neighbor is missing. */
@@ -596,19 +750,19 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   color: var(--muted);
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
-  border-radius: 4px;
+  border-radius: var(--radius-s);
   user-select: none;
 }
 
 a.filter-sutta-nav:hover {
-  background: var(--code-bg, var(--bg));
+  background: var(--code-bg);
   color: var(--accent);
 }
 
@@ -617,7 +771,7 @@ a.filter-sutta-nav:hover {
   cursor: not-allowed;
 }
 
-/* Reading-progress bar — overlays the bottom border of the sticky filter
+/* Reading-progress bar — runs along the bottom edge of the sticky filter
    row. Absolute positioning keeps it out of flex flow; sticky parents
    establish a positioning context so left/right/bottom anchor correctly.
    pointer-events: none so the bar doesn't intercept clicks meant for the
@@ -626,7 +780,7 @@ a.filter-sutta-nav:hover {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   background: transparent;
   pointer-events: none;
@@ -635,15 +789,16 @@ a.filter-sutta-nav:hover {
 .reading-progress-bar {
   height: 100%;
   background: var(--accent);
-  width: 0%;
-  transition: width 120ms linear;
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 mark.inline-mark {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--mark);
+  color: inherit;
+  box-shadow: 0 1px 0 var(--accent);
   padding: 0 2px;
-  border-radius: 2px;
+  border-radius: 5px;
   font-style: inherit;
 }
 
@@ -653,9 +808,7 @@ mark.inline-mark {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin: 32px 0 0;
-  padding: 16px 0 0;
-  border-top: 1px solid var(--border);
+  margin: 24px 0 0;
 }
 
 .sutta-nav a {
@@ -665,14 +818,15 @@ mark.inline-mark {
   padding: 10px 12px;
   text-decoration: none;
   color: var(--fg);
+  min-width: 0;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  background: transparent;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  border-radius: var(--radius);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  transition: border-color 150ms ease;
 }
 
 .sutta-nav a:hover {
-  background: var(--highlight);
   border-color: var(--accent);
 }
 
@@ -725,11 +879,11 @@ mark.inline-mark {
   display: block;
   width: 100%;
   height: auto;
-  margin: 0 0 14px;
-  border-radius: 6px;
+  margin: 0 0 16px;
+  border-radius: var(--radius-l);
+  box-shadow: var(--glass-shadow-lift);
   /* The image is dark forest at night — looks natural in dark mode and
-     contrasts cleanly with the parchment-ish light bg without needing a
-     border. */
+     contrasts cleanly with the pale light bg without needing a border. */
 }
 
 /* --- Pacchimavācā cycler — RPG textbox style -------------------------
@@ -753,8 +907,9 @@ mark.inline-mark {
      ancestor for both .lw-label (top-left) and .lw-cursor (bottom-right). */
   position: relative;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--code-bg);
+  border-radius: var(--radius);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
 }
 
 .lw-label {
@@ -848,9 +1003,9 @@ mark.inline-mark {
 }
 
 .hero-title {
-  font-size: 40px;
+  font-size: clamp(38px, 8vw, 52px);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
   margin: 0 0 8px;
   color: var(--pali-fg);
   font-style: italic;
@@ -878,13 +1033,15 @@ mark.inline-mark {
 .section-heading {
   font-size: 24px;
   font-weight: 600;
-  margin: 0 0 4px;
+  line-height: 1.25;
+  margin: 0 0 6px;
   color: var(--fg);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.015em;
 }
 
 .section-sub {
-  font-size: 13px;
+  max-width: 65ch;
+  font-size: 14px;
   color: var(--muted);
   margin: 0 0 20px;
   line-height: 1.5;
@@ -896,7 +1053,7 @@ mark.inline-mark {
   color: var(--accent);
   background: var(--code-bg);
   padding: 1px 5px;
-  border-radius: 2px;
+  border-radius: 5px;
   border: 1px solid var(--border);
 }
 
@@ -911,10 +1068,11 @@ mark.inline-mark {
   align-items: center;
   gap: 10px;
   margin: 0;
-  padding: 10px 14px;
-  background: var(--code-bg);
+  padding: 10px 10px 10px 18px;
+  background: var(--glass);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
 }
 
 .jump-form label {
@@ -927,36 +1085,39 @@ mark.inline-mark {
 .jump-form input {
   flex: 1;
   min-width: 0;
-  background: var(--bg);
+  min-height: 40px;
+  background: var(--glass-strong);
   color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 7px 11px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-s);
+  padding: 7px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-  transition: border-color 0.12s ease;
+  transition: border-color 150ms ease;
 }
 
 .jump-form input:focus {
-  outline: none;
   border-color: var(--accent);
 }
 
 .jump-form button {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
   border: 1px solid var(--accent);
-  border-radius: 4px;
-  padding: 7px 16px;
+  border-radius: var(--radius-s);
+  min-height: 40px;
+  padding: 7px 20px;
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.12s ease;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
 }
 
-.jump-form button:hover { opacity: 0.85; }
+.jump-form button:hover {
+  background: var(--accent-hover);
+}
 
 /* --- "How sutta IDs work" expandable help (standalone under jump form) --- */
 
@@ -1032,18 +1193,17 @@ mark.inline-mark {
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   font-size: 11px;
   color: var(--accent);
-  background: var(--bg);
+  background: var(--code-bg);
   padding: 1px 6px;
-  border-radius: 2px;
+  border-radius: 5px;
   border: 1px solid var(--border);
 }
 
 .id-help-note {
   margin: 16px 0 0 !important;
   padding: 10px 12px;
-  background: var(--bg);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 4px 4px 0;
+  background: var(--code-bg);
+  border-radius: var(--radius-s);
   font-size: 12px;
   color: var(--muted);
 }
@@ -1052,9 +1212,9 @@ mark.inline-mark {
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   font-size: 11px;
   color: var(--accent);
-  background: var(--code-bg, var(--bg));
+  background: var(--code-bg);
   padding: 0 4px;
-  border-radius: 2px;
+  border-radius: 5px;
 }
 
 /* Cursor hint that .sid elements are interactive (have a tooltip) */
@@ -1062,45 +1222,42 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 
 /* --- Featured suttas — card grid (curated entry points on /read/) --- */
 
-.featured { margin: 0; }
-
 .featured-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 14px;
 }
 
+/* Flat translucency, no backdrop-filter: only the still aura sits behind the
+   cards, so a blur would cost a compositing layer each and change nothing. */
 .featured-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 14px 16px 14px 18px;
-  background: var(--bg);
+  padding: 18px 20px;
   color: var(--fg);
   text-decoration: none;
+  background: var(--glass);
   border: 1px solid var(--border);
-  /* Default rail uses border colour; per-category overrides below tint
-     it according to the data-cat attribute set by the template. */
-  border-left: 3px solid var(--cat-rail, var(--border));
-  border-radius: 6px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+  transition: border-color 150ms ease, box-shadow 200ms ease, transform 200ms var(--ease-out);
 }
 
-/* Category-specific rail colours (data-cat values come from the
-   template's slugified category name). */
-.featured-card[data-cat="start-here"]       { --cat-rail: var(--cat-start); }
-.featured-card[data-cat="pivotal-moments"]  { --cat-rail: var(--cat-pivotal); }
-.featured-card[data-cat="practice"]         { --cat-rail: var(--cat-practice); }
-.featured-card[data-cat="foundations"]      { --cat-rail: var(--cat-foundation); }
+/* One ray per category (data-cat values come from the template's slugified
+   category name). Shown as a dot beside the name, never as the only cue. */
+.featured-card[data-cat="start-here"]       { --ray: var(--manjettha); }
+.featured-card[data-cat="pivotal-moments"]  { --ray: var(--lohita); }
+.featured-card[data-cat="practice"]         { --ray: var(--nila); }
+.featured-card[data-cat="foundations"]      { --ray: var(--pita); }
 
-.featured-card:hover {
-  border-color: var(--cat-rail, var(--accent));
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
-}
+.featured-card:hover { border-color: var(--accent); }
 
-@media (prefers-color-scheme: dark) {
-  .featured-card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); }
+@media (hover: hover) and (pointer: fine) {
+  .featured-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glass-shadow-lift);
+  }
 }
 
 .featured-card-top {
@@ -1123,28 +1280,20 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 .featured-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  background: var(--code-bg, var(--highlight));
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 10px;
+  gap: 7px;
+  font-size: 12px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
   white-space: nowrap;
-  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.featured-card:hover .featured-badge {
-  border-color: var(--cat-rail, var(--accent));
-  color: var(--cat-rail, var(--accent));
-}
-
-.featured-badge-emoji {
-  font-size: 11px;
-  filter: saturate(0.85);
+.featured-badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ray, var(--nila));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ray, var(--nila)) 25%, transparent);
 }
 
 .featured-card-title {
@@ -1172,8 +1321,8 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 .featured-card-blurb {
   margin: 0;
   color: var(--english-fg);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 @media (max-width: 600px) {
@@ -1184,16 +1333,19 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 
 /* --- Full-tree: 3-column grid (one per piṭaka) ------------------------- */
 
-.full-tree { margin: 0; }
-
 .pitaka-cols {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  gap: 14px;
 }
 
 .pitaka-col {
   min-width: 0;
+  padding: 18px 16px 10px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
 }
 
 .pitaka-col-title {
@@ -1201,7 +1353,7 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   font-weight: 600;
   margin: 0 0 10px;
   padding-bottom: 6px;
-  border-bottom: 2px solid var(--border);
+  border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -1238,11 +1390,13 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 4px;
+  padding: 9px 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-s);
   text-decoration: none;
   color: var(--fg);
-  font-size: 13px;
-  transition: background 0.12s ease, color 0.12s ease;
+  font-size: 14px;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .pitaka-col-list a:hover {
@@ -1283,7 +1437,7 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   font-weight: 600;
   margin: 0 0 12px;
   padding-bottom: 6px;
-  border-bottom: 2px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .pitaka-title .pi {
@@ -1320,7 +1474,7 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   padding: 10px 4px;
   text-decoration: none;
   color: var(--fg);
-  transition: background 0.12s ease;
+  transition: background-color 150ms ease;
 }
 
 .nikaya-list a:hover {
@@ -1372,7 +1526,15 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   font-size: 11px;
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   color: var(--muted);
-  opacity: 0.7;
+}
+
+.sutta-list,
+.search-results {
+  padding: 8px;
+  background: var(--glass-strong);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--glass-shadow);
 }
 
 .sutta-list li {
@@ -1388,10 +1550,11 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   grid-template-columns: 110px 1fr 1fr;
   gap: 12px;
   align-items: baseline;
-  padding: 8px 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
   text-decoration: none;
   color: var(--fg);
-  transition: background 0.12s ease;
+  transition: background-color 150ms ease;
 }
 
 .sutta-list a:hover {
@@ -1449,35 +1612,38 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 
 .search-form input[type="search"] {
   flex: 1;
-  background: var(--code-bg, var(--bg));
+  min-width: 0;
+  min-height: 48px;
+  background: var(--glass-strong);
   color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 10px 14px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
   font: inherit;
   font-size: 16px;
-  transition: border-color 0.12s ease;
+  transition: border-color 150ms ease;
 }
 
 .search-form input[type="search"]:focus {
-  outline: none;
   border-color: var(--accent);
 }
 
 .search-form button {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
   border: 1px solid var(--accent);
-  border-radius: 4px;
-  padding: 10px 20px;
+  border-radius: var(--radius);
+  padding: 10px 24px;
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.12s ease;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
 }
 
-.search-form button:hover { opacity: 0.85; }
+.search-form button:hover {
+  background: var(--accent-hover);
+}
 
 .search-meta {
   color: var(--muted);
@@ -1486,13 +1652,13 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 }
 
 .search-meta strong { color: var(--fg); }
-.search-meta .muted { color: var(--muted); opacity: 0.7; }
+.search-meta .muted { color: var(--muted); }
 
 .search-empty {
   padding: 24px;
-  background: var(--code-bg, var(--bg));
+  background: var(--glass);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   color: var(--muted);
   font-size: 14px;
 }
@@ -1501,14 +1667,13 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   font-size: 12px;
   padding: 1px 5px;
-  background: var(--bg);
-  border-radius: 2px;
+  background: var(--code-bg);
+  border-radius: 5px;
 }
 
 .search-results {
   list-style: none;
   margin: 0;
-  padding: 0;
 }
 
 .search-results li {
@@ -1519,10 +1684,11 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 
 .search-results a {
   display: block;
-  padding: 14px 8px;
+  padding: 14px 12px;
+  border-radius: var(--radius-s);
   text-decoration: none;
   color: var(--fg);
-  transition: background 0.12s ease;
+  transition: background-color 150ms ease;
 }
 
 .search-results a:hover {
@@ -1566,10 +1732,11 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 }
 
 .search-results mark {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--mark);
+  color: inherit;
+  box-shadow: 0 1px 0 var(--accent);
   padding: 0 2px;
-  border-radius: 2px;
+  border-radius: 5px;
 }
 
 .site-footer {
@@ -1605,17 +1772,20 @@ code.sid[title], .sutta-id[title] { cursor: help; }
     position: fixed;
     right: 24px;
     top: 90px;
-    width: 188px;
+    width: 210px;
     max-height: calc(100vh - 110px);
     overflow-y: auto;
   }
   .outline-sidebar::-webkit-scrollbar { width: 3px; }
-  .outline-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .outline-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
 }
 
 .outline-inner {
-  padding-left: 12px;
-  border-left: 2px solid var(--border);
+  padding: 14px 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
 }
 
 .outline-heading {
@@ -1633,38 +1803,33 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   line-height: 1.5;
   color: var(--muted);
   text-decoration: none;
-  padding: 2px 0;
+  padding: 4px 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  opacity: 0.75;
-  transition: color 0.1s, opacity 0.1s;
+  transition: color 150ms ease;
 }
 
-.outline-nav-link:hover { color: var(--fg); opacity: 1; }
-.outline-nav-link.is-active { color: var(--accent); font-weight: 500; opacity: 1; }
+.outline-nav-link:hover { color: var(--fg); }
+.outline-nav-link.is-active { color: var(--accent); font-weight: 600; }
 
 /* ── Ask AI section (reader home) ─────────────────────────────────────────── */
-.ask-ai { margin: 3rem 0; }
 .ask-ai-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 0.9rem;
   margin: 1.25rem 0 1rem;
 }
 .ask-ai-card {
+  padding: 1.1rem 1.25rem;
+  background: var(--glass);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.9rem 1rem;
-  background: var(--bg);
-  transition: border-color 0.15s;
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
 }
-.ask-ai-card:hover { border-color: var(--accent); }
 .ask-ai-type {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--accent);
   margin-bottom: 0.4rem;
 }
@@ -1673,8 +1838,6 @@ code.sid[title], .sutta-id[title] { cursor: help; }
   font-style: italic;
   color: var(--fg);
   line-height: 1.45;
-  border-left: 2px solid var(--border);
-  padding-left: 0.6rem;
   margin: 0;
 }
 .ask-ai-cta-row {
@@ -1687,13 +1850,44 @@ code.sid[title], .sutta-id[title] { cursor: help; }
 .ask-ai-link { font-size: 0.9rem; color: var(--muted); text-decoration: none; }
 .ask-ai-link:hover { color: var(--accent); }
 .ask-ai-install {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   background: var(--accent);
-  color: var(--bg);
-  font-size: 0.88rem;
+  color: var(--on-accent);
+  font-size: 0.95rem;
   font-weight: 600;
-  padding: 0.45rem 1rem;
-  border-radius: 5px;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-s);
   text-decoration: none;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
 }
-.ask-ai-install:hover { opacity: 0.85; }
+.ask-ai-install:hover {
+  background: var(--accent-hover);
+}
+
+/* Press feedback: every solid or glass button answers on the way down. */
+.jump-form button:active,
+.search-form button:active,
+.ask-ai-install:active,
+.cite-btn:active,
+.dict-hint-dismiss:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-card:hover,
+  .jump-form button:active,
+  .search-form button:active,
+  .ask-ai-install:active,
+  .cite-btn:active,
+  .dict-hint-dismiss:active,
+  .segment-nav button:active:not(:disabled) { transform: none; }
+}
+
+@media (max-width: 600px) {
+  .container { padding: 28px 16px 56px; }
+  .site-header { padding: 12px 16px; }
+  .brand-sub { display: none; }
+  .segments { padding: 8px; }
+  .segment { padding: 26px 8px 12px; }
+  .seg-anchor { left: 8px; top: 6px; width: auto; text-align: left; }
+}

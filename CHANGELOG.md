@@ -5,6 +5,17 @@ All notable changes to Tripitaka MCP are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Changed
+- New visual design for the site, the reader, the embed and the in-chat viewer:
+  glass surfaces over the six rays (chabbaṇṇaraṁsi), replacing the gold and
+  parchment palette. Four of the colours are pitched to the flowers and star
+  named in DN 16:3.29-3.32. Links and buttons are nīla, a cited passage is
+  marked in pīta.
+- The landing page opens with what the project is, then the live demo. Install,
+  use cases, privacy and terms now follow the system's dark mode.
+- Larger touch targets, visible keyboard focus everywhere, and solid surfaces
+  for readers who ask for reduced transparency or more contrast.
+
 ### Added
 - `kattha … daṭṭhabbaṁ` ("where is X to be seen?") now counts as a definitional
   opener. On its own `daṭṭhabba` is an instruction rather than a definition, 456

@@ -1,0 +1,265 @@
+/* ==========================================================================
+   Chabbaṇṇaraṁsi: the six rays, on glass
+   --------------------------------------------------------------------------
+   Four of the six colours come with their own natural reference in the canon
+   (DN 16:3.29–3.32), so the palette is pitched to those things, not to paint:
+
+     nīla        flax flower       every link, button and active state
+     pīta        kaṇikāra flower   the passage you were sent to, marks
+     lohita      scarlet mallow    small accents
+     odāta       morning star      the page itself
+     mañjeṭṭha   madder root       small accents
+     pabhassara  all of them, lit  the glass: clear, taking colour from behind
+
+   No gold. Text is always ink on glass, never one of the pale rays.
+
+   This block is kept twice, in reader/static/style.css and site/theme.css,
+   because the reader container has to render without the static site next to
+   it. Change one, change the other.
+   ========================================================================== */
+:root {
+  color-scheme: light dark;
+
+  --nila: #5b7fb5;
+  --pita: #dcc777;
+  --lohita: #c0675f;
+  --odata: #ffffff;
+  --manjettha: #d08e6b;
+
+  --bg: #f3f6f7;
+  --fg: #1d2731;
+  --muted: #44505d;
+  --accent: #2c5188;
+  --accent-hover: #21406f;
+  --on-accent: #ffffff;
+  --pali-fg: #1b2a3f;
+  --english-fg: #3d4955;
+
+  --border: rgba(44, 72, 110, 0.15);
+  --control-border: rgba(44, 72, 110, 0.62);
+  --code-bg: rgba(60, 95, 145, 0.08);
+  --highlight: rgba(70, 110, 170, 0.10);
+  --mark: rgba(240, 224, 150, 0.42);
+
+  --glass: rgba(255, 255, 255, 0.52);
+  --glass-strong: rgba(255, 255, 255, 0.76);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --glass-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    0 1px 2px rgba(36, 60, 95, 0.05),
+    0 12px 32px -18px rgba(36, 60, 95, 0.28);
+  --glass-shadow-lift:
+    inset 0 1px 0 var(--glass-edge),
+    0 2px 4px rgba(36, 60, 95, 0.06),
+    0 20px 44px -18px rgba(36, 60, 95, 0.38);
+  --glass-blur: blur(18px) saturate(150%);
+
+  --aura:
+    radial-gradient(58vmax 48vmax at 4% -6%, rgba(91, 127, 181, 0.31), transparent 70%),
+    radial-gradient(44vmax 34vmax at 58% -12%, rgba(226, 208, 132, 0.34), transparent 70%),
+    radial-gradient(46vmax 46vmax at 106% 24%, rgba(200, 112, 104, 0.22), transparent 70%),
+    radial-gradient(52vmax 44vmax at 92% 108%, rgba(214, 148, 112, 0.26), transparent 70%),
+    radial-gradient(50vmax 40vmax at -8% 104%, rgba(91, 127, 181, 0.20), transparent 70%);
+  --rays: linear-gradient(90deg,
+    var(--nila), var(--pita) 24%, var(--lohita) 46%,
+    var(--odata) 64%, var(--manjettha) 82%, var(--nila));
+
+  --radius-s: 8px;
+  --radius: 14px;
+  --radius-l: 20px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nila: #7fa3d8;
+    --pita: #d8c784;
+    --lohita: #d58880;
+    --odata: #e9eef3;
+    --manjettha: #d9a283;
+
+    --bg: #10161d;
+    --fg: #e5eaef;
+    --muted: #adb8c4;
+    --accent: #a3c1ec;
+    --accent-hover: #bdd3f3;
+    --on-accent: #10203a;
+    --pali-fg: #eef3f8;
+    --english-fg: #bdc7d1;
+
+    --border: rgba(170, 195, 230, 0.16);
+    --control-border: rgba(170, 195, 230, 0.52);
+    --code-bg: rgba(160, 190, 235, 0.10);
+    --highlight: rgba(140, 175, 230, 0.13);
+    --mark: rgba(216, 199, 132, 0.20);
+
+    --glass: rgba(32, 43, 56, 0.55);
+    --glass-strong: rgba(26, 35, 46, 0.80);
+    --glass-edge: rgba(255, 255, 255, 0.10);
+    --glass-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 12px 32px -18px rgba(0, 0, 0, 0.7);
+    --glass-shadow-lift:
+      inset 0 1px 0 var(--glass-edge),
+      0 20px 44px -18px rgba(0, 0, 0, 0.85);
+
+    --aura:
+      radial-gradient(58vmax 48vmax at 4% -6%, rgba(91, 127, 181, 0.30), transparent 70%),
+      radial-gradient(44vmax 34vmax at 58% -12%, rgba(200, 180, 110, 0.10), transparent 70%),
+      radial-gradient(46vmax 46vmax at 106% 24%, rgba(192, 103, 95, 0.15), transparent 70%),
+      radial-gradient(52vmax 44vmax at 92% 108%, rgba(208, 142, 107, 0.13), transparent 70%),
+      radial-gradient(50vmax 40vmax at -8% 104%, rgba(91, 127, 181, 0.16), transparent 70%);
+  }
+}
+
+/* Glass is a preference, not a requirement: solid surfaces on request. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass: #ffffff;
+    --glass-strong: #ffffff;
+    --glass-blur: none;
+    --aura: none;
+    --border: rgba(44, 72, 110, 0.5);
+  }
+}
+@media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce),
+       (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --glass: #1a232e;
+    --glass-strong: #1a232e;
+    --border: rgba(170, 195, 230, 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* The light behind the glass. Fixed and still: it is read through all day,
+   so it neither scrolls nor animates. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--aura);
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+/* ==========================================================================
+   Shared by every page under site/. Page-only rules stay in each page.
+   ========================================================================== */
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 { letter-spacing: -0.015em; text-wrap: balance; }
+
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--accent-hover); }
+
+code, pre, .endpoint {
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+code {
+  background: var(--code-bg);
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: var(--glass-strong);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+
+/* Glass panel. Flat translucency: only the still aura is behind these, so a
+   backdrop-filter would cost a layer each and change nothing on screen. The
+   real blur is kept for the nav, which does have content passing under it. */
+.track, .install-card, .uc-card, .coverage div, .client-card,
+.case, .tldr, .install-help, .cta-row, .brand-mark {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+}
+
+.track, .install-card, .client-card {
+  transition: border-color 150ms ease, box-shadow 200ms ease, transform 200ms var(--ease-out);
+}
+.track:hover, .install-card:hover, .client-card:hover { border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .track:hover, .install-card:hover, .client-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glass-shadow-lift);
+  }
+}
+
+/* Primary action */
+.hero-cta, .cta-btn, .nav-links a.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.hero-cta, .cta-btn {
+  min-height: 50px;
+  padding: 0 1.5rem;
+  border-radius: var(--radius);
+  font-size: 1.05rem;
+}
+.hero-cta:hover, .cta-btn:hover, .nav-links a.nav-cta:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+.hero-cta:active, .cta-btn:active, .nav-links a.nav-cta:active,
+.track:active, .install-card:active, .client-card:active { transform: scale(0.98); }
+
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+.back-home:hover { color: var(--accent); }
+
+.legal-links {
+  text-align: center;
+  font-size: 0.85rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.legal-links a { color: var(--muted); }
+.legal-links a:hover { color: var(--accent); }
+.legal-links .sep { color: var(--muted); margin: 0 0.4em; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .track, .install-card, .client-card, .hero-cta, .cta-btn, .nav-links a.nav-cta { transform: none !important; }
+}

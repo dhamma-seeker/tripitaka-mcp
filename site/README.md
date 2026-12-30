@@ -2,11 +2,14 @@
 
 Static landing page served by Caddy at the apex domain (`tripitaka-mcp.com`).
 Mounted read-only into the Caddy container at `/var/www/site/` via
-`docker-compose.prod.yml`. No build step — single HTML file with embedded CSS.
+`docker-compose.prod.yml`. No build step: plain HTML pages sharing `theme.css`.
 
 ## Files
 
 - `index.html` — landing page (Schema.org JSON-LD, Open Graph, Twitter Card meta)
+- `theme.css`: colour tokens (the six rays), glass surfaces and shared components. The token
+  block at the top is duplicated in `reader/static/style.css`, so edit both. Bump `?v=` in the
+  pages when it changes, because Cloudflare caches CSS.
 - `favicon.svg` — minimal "T" mark in project gold
 - `og-image.svg` — source-of-truth for the social card image
 - `og-image.png` — 1200×630 PNG rendered from the SVG (used by Open Graph / Twitter)
