@@ -17,6 +17,12 @@ All notable changes to Tripitaka MCP are documented here. Format loosely follows
   for readers who ask for reduced transparency or more contrast.
 
 ### Added
+- `survey_corpus` takes `counts_only=true`: the same exact totals, `by_pitaka` and
+  `matched_forms`, without the passages. Comparing several terms no longer means
+  pulling twenty segments for each one.
+- Every tool now declares the fields it returns in its output schema. Before this
+  the schemas said only "an object", so code calling the tools had to guess.
+  `scripts/test_output_schemas.py` checks real results against them.
 - `kattha … daṭṭhabbaṁ` ("where is X to be seen?") now counts as a definitional
   opener. On its own `daṭṭhabba` is an instruction rather than a definition, 456
   segments of "you should see form as not-self" and the like, so it is only read

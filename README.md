@@ -308,7 +308,7 @@ Details in [`skills/README.md`](./skills/README.md).
 |---|---|
 | `search_hybrid` | Combined keyword + semantic search via RRF. Recommended for concept search, when you are after "discourses about X". |
 | `search_by_keyword` | Trigram keyword search, best for the top few matches of an exact word (`appamāda`, `ānāpānassati`). |
-| `survey_corpus` | Exhaustive corpus survey: exact total, per-pitaka breakdown, and the matched word-forms. For "how many times" or "every place X appears", where you need every occurrence rather than the best matches. `mode=thorough` adds concept-level semantic recall. |
+| `survey_corpus` | Exhaustive corpus survey: exact total, per-pitaka breakdown, and the matched word-forms. For "how many times" or "every place X appears", where you need every occurrence rather than the best matches. `mode=thorough` adds concept-level semantic recall. `counts_only=true` returns the numbers without the passages, for comparing many terms. |
 | `search_semantic` | Pure vector similarity. Usually `search_hybrid` is the better choice. |
 | `verify_quote` | Check a quote against the canon before repeating it. Returns `exact` / `close` / `not_found` with the matching segments, so a line can be attributed to a source instead of to a memory of one. |
 | `get_sutta` | Fetch a sutta by ID (e.g. `mn1`, `dn22`, `dhp1-20`) with cross-reference URLs. Whole sutta by default; for long ones use `mode="outline"` (table of contents, no text), `around="<segment_id>"`+`window` (context around a hit), or `segment_range`/`offset`+`limit` to fetch just a slice. |
@@ -339,6 +339,7 @@ tripitaka-mcp/
 ├── main.py                       # Main MCP Server (14 tools, 1 resource + 2 resource templates)
 ├── cli.py                        # `tripitaka-mcp` CLI (init / serve) for the pipx edition
 ├── sutta_verify.py               # Quote matching behind `verify_quote`
+├── output_schemas.py             # Declared result fields for every tool
 ├── sutta_definitions.py          # Canonical definition formulas behind `define_from_suttas`
 ├── sutta_titles.py               # Sutta title resolution
 ├── mcp_app.py                    # MCP Apps registration (env-gated, `TRIPITAKA_MCP_APP`)
@@ -367,6 +368,7 @@ tripitaka-mcp/
 │   ├── test_corpus_parity.py         # Check the corpus against the bilara-data clone it claims parity with
 │   ├── test_definitions.py           # `define_from_suttas` regression + snapshot + backend parity
 │   ├── test_verify_quote.py          # `verify_quote` regression, both backends
+│   ├── test_output_schemas.py        # tool results match their declared schemas
 │   ├── test_survey_counts.py         # `survey_corpus` count drift
 │   ├── test_pagination.py            # Slice / window / offset behaviour
 │   └── test_mcp_prompts.py           # Prompt-level test — a real model picks the tools, a judge reads the answer
