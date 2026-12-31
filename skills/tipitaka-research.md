@@ -24,7 +24,7 @@ This skill packages the proven multi-step workflow for researching Buddhist scri
    - "Compare translations of segment X" → `compare_translations`
    - "Generate a citation for sutta X" → `get_reference`
    - "What's in the Tipiṭaka structure / what's loaded?" → `list_structure`
-   - "What does Pāli word X mean?" → `get_word_definition` (uses ป.อ. ปยุตฺโต Thai dictionary + PTS English)
+   - "What does Pāli word X mean?" → `get_word_definition` (Pāli word → PTS/DPPN English; for the ป.อ. ปยุตฺโต Thai dictionary, look up the Thai spelling, e.g. `สติ`)
    - "Decompose this Pāli compound/inflected form" → `parse_pali_word`
 
 4. **Translate the user's query to canonical Pāli first.** The server's index is Pāli (with English translations from Bhikkhu Sujato). When the user types Thai or another language, translate the keyword before calling — `"ทุกข์" → "dukkha"`, `"อานาปานสติ" → "ānāpānassati"`, `"การเจริญเมตตา" → "mettābhāvanā"`. The server `instructions` block confirms the enabled languages.

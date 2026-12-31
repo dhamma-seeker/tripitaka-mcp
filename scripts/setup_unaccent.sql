@@ -26,9 +26,11 @@ GRANT USAGE ON SCHEMA public TO tripitaka_ro;
 --    and Postgres refuses STABLE expressions in indexes. Pinning the dict
 --    name + wrapping in a SQL function makes it indexable. Using lower()
 --    inside means callers don't have to remember to lowercase too.
+--    unaccent() must be schema-qualified: autovacuum analyzes with an empty
+--    search_path, so an unqualified call fails and `segment` never gets stats.
 CREATE OR REPLACE FUNCTION public.f_unaccent(text)
 RETURNS text AS $$
-  SELECT unaccent('public.unaccent', lower($1))
+  SELECT public.unaccent('public.unaccent'::regdictionary, lower($1))
 $$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
 
 -- 4. Functional GIN trigram indexes — same shape as the existing raw-text

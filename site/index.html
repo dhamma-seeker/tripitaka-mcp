@@ -439,7 +439,7 @@ footer p { margin: 0.5rem 0; }
 <li>Search the canon by keyword (trigram), meaning (vector), or both (RRF hybrid)</li>
 <li>Fetch any sutta — in full, as a table of contents (<code>mode="outline"</code>), or just the segments around a search hit — with a cross-reference URL to the project's own bilingual reader. Even the longest sutta (DN 16, 1,664 segments) stays usable without flooding the context window</li>
 <li>Compare translations side-by-side, segment-aligned across editions</li>
-<li>Resolve Pāli words against P. A. Payutto's dictionary, PTS, and DPPN — including inflected forms</li>
+<li>Look up Pāli words in PTS and DPPN, including inflected forms, and Thai terms in P. A. Payutto's dictionary</li>
 <li>Cite any line back to the bilingual reader with <code>/read/{sutta_id}#{segment_id}</code> — the page opens with the line highlighted and scroll-centered (try <a href="/read/sn56.11#sn56.11:2.4">SN 56.11 segment 2.4</a>)</li>
 <li><strong>Open an interactive sutta viewer right inside the chat</strong> (MCP Apps) — Pāli and English side by side with the cited segment highlighted, plus an optional AI-translated third row in your own language, clearly badged and always verifiable against the originals. Works in MCP Apps-capable hosts such as Claude (web/desktop/mobile) and VS Code Copilot; other clients receive a regular text response</li>
 </ul>
@@ -487,8 +487,8 @@ footer p { margin: 0.5rem 0; }
   </div>
   <div class="uc-card">
     <p class="uc-type">Pāli word study</p>
-    <p class="uc-q">"What does <em>jhāna</em> mean according to the Payutto dictionary? Show 5 canonical passages."</p>
-    <p class="uc-desc">Combines Payutto + PTS dictionary lookup with canonical usage examples from across the Tipiṭaka.</p>
+    <p class="uc-q">"What does <em>jhāna</em> mean according to the PTS dictionary? Show 5 canonical passages."</p>
+    <p class="uc-desc">Combines a PTS dictionary lookup with canonical usage examples from across the Tipiṭaka.</p>
   </div>
   <div class="uc-card">
     <p class="uc-type">Locus classicus</p>
@@ -624,6 +624,6 @@ footer p { margin: 0.5rem 0; }
   });
 })();
 </script>
-<script src="/demo.js?v=2"></script>
+<script src="/demo.js?v=3"></script>
 </body>
 </html>

@@ -44,6 +44,14 @@ All notable changes to Tripitaka MCP are documented here. Format loosely follows
   Reported by [Dhamma.Gift](https://github.com/dhammagift).
 
 ### Fixed
+- `get_word_definition` with `language="th"` found nothing, because the entries
+  are stored as `thai`. Both now work.
+- The README and site suggested looking up Pāli spellings in the Payutto
+  dictionary. Its headwords are in Thai script, so the examples now use `สติ`.
+- Postgres never gathered statistics for the `segment` table: `f_unaccent` called
+  `unaccent` without its schema, which fails under autovacuum.
+- `scripts/test_output_schemas.py` passed against a server whose dictionary was
+  empty. It now looks up one known word in each dictionary.
 - `define_from_suttas` left out the `context: true` flag its description promises.
   The embed showed the notice, but MCP clients received the four jhāna similes
   with nothing to say the term is not in the quoted line.

@@ -87,7 +87,7 @@ The available tools are:
 | `compare_translations` | Side-by-side renderings of one segment across editions |
 | `list_structure` | Tipiṭaka tree with segment counts |
 | `list_editions` | Available translation editions |
-| `get_word_definition` | Pāli ↔ Thai/English dictionary lookup |
+| `get_word_definition` | Dictionary lookup: Pāli words in English, Thai terms in Thai |
 | `parse_pali_word` | Strip inflectional suffixes to recover root forms |
 
 Resources: `tripitaka://structure`, `tripitaka://sutta/{sutta_id}`, `tripitaka://word/{word}`.

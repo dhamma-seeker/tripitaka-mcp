@@ -25,7 +25,7 @@ It lets AI clients such as Claude or Cursor look up suttas, quote the teachings,
 - **Keyword search** with trigram fuzzy matching and cross-language alignment.
 - **Semantic search** by meaning, using vector similarity (pgvector).
 - **Translation comparison** across editions, aligned segment by segment.
-- **Dictionary bridge** with 20,000+ entries (P. A. Payutto, PTS, DPPN).
+- **Dictionary bridge** with 20,000+ entries. Look up Pāli words in the English dictionaries (PTS, DPPN) and Thai terms (`สติ`) in P. A. Payutto's dictionary.
 - **Sutta fetch and citations.** Get a sutta by ID (`mn1`, `pli-tv-bu-vb-pj1`, `patthana1.1`) and generate a properly formatted academic citation.
 - **Pāli word analyzer** that strips inflectional suffixes to find the root form when a dictionary lookup misses (`bhikkhūnaṁ` → `bhikkhu`).
 - **Cross-reference URLs in every response:** a clickable deep link into the project's own bilingual reader (Pāli + English, with a segment anchor that highlights the cited verse). The reader renders SuttaCentral's `bilara-data` verbatim, so it is the authoritative text, and AI clients surface the link so users can verify the source in one click.
@@ -86,7 +86,8 @@ Once connected, try asking Claude things like:
 
 - "What does the Buddha teach about mindfulness of breathing? Quote the relevant passages from MN 118."
 - "Show me the full text of the Karaṇīyamettasutta in Pāli and English."
-- "What does the Pāli word _sati_ mean according to the Payutto dictionary?"
+- "What does the Pāli word _sati_ mean according to the PTS dictionary?"
+- "How does the Payutto dictionary define สติ?"
 - "Find suttas where the Buddha discusses anger."
 
 Claude will pick the right tool, fetch the canonical Pāli, and surface a clickable link to the project's bilingual reader for verification.
@@ -234,7 +235,7 @@ python scripts/data_loader.py
 # 3. Load Thai CC0 translations (Dhīranando & Jayasāro)
 python scripts/load_thai_cc0.py
 
-# 4. Load dictionaries (DPD, PTS, DPPN, and the Payutto dictionary)
+# 4. Load dictionaries (PTS, DPPN, Dhammika, and the Payutto dictionary)
 python scripts/load_dictionary.py
 
 # 5. Generate embeddings for semantic / hybrid search
@@ -317,7 +318,7 @@ Details in [`skills/README.md`](./skills/README.md).
 | `compare_translations` | Compare renderings of a single segment across editions. |
 | `list_structure` | Show the Tipiṭaka structure with segment-count coverage per nikāya. |
 | `list_editions` | List any additional translation editions loaded beyond the bundled Pāli + English. The public server currently carries none, so it answers plainly that there are no extra editions. |
-| `get_word_definition` | Pāli dictionary lookup (PTS, DPPN, and the Payutto Thai dictionary). |
+| `get_word_definition` | Dictionary lookup: Pāli words in PTS and DPPN (English), Thai terms in the Payutto dictionary (Thai). |
 | `define_from_suttas` | Find how the suttas and Vinaya define a term in their own words: canonical formulas like "Katamañca X? ... ayaṁ vuccati X", "X adhivacana", and the Vinaya's "X nāma". Gives primary-source definitions where `get_word_definition` gives dictionary glosses. |
 | `parse_pali_word` | Strip Pāli suffixes to recover the root form when `get_word_definition` misses (`bhikkhūnaṁ` → `bhikkhu`). |
 

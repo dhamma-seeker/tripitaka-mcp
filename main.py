@@ -2639,6 +2639,8 @@ def get_word_definition(word: str, language: Literal["en", "thai", "th", "all"] 
     "พจนานุกรมพุทธศาสน์ ฉบับประมวลศัพท์" by Somdet Phra Buddhaghosacariya
     (P. A. Payutto). The Thai entries are original scholarly works, not
     translations, so they are returned even when Thai search is disabled.
+    Their headwords are in Thai script: `สติ` finds the Payutto entry,
+    `sati` finds the English dictionaries.
 
     The payload holds two kinds of thing:
     - `definitions[]` come from the dictionaries, not the canon, so they
@@ -2653,8 +2655,8 @@ def get_word_definition(word: str, language: Literal["en", "thai", "th", "all"] 
 
     Args:
         word: Word to look up (e.g. "dukkha", "กฐิน").
-        language: Dictionary language (e.g. "en", "thai", or "all" as
-                  default).
+        language: Dictionary language: "en", "thai" (or "th"), or "all"
+                  (default).
         limit_context: Number of sutta-context examples to include (1-5).
 
     Returns:
@@ -2698,6 +2700,9 @@ def get_word_definition(word: str, language: Literal["en", "thai", "th", "all"] 
         failure, returns `{"error": ...}`.
     """
     word_search = word.lower().strip()
+    # ตาราง dictionary เก็บภาษาไทยเป็น "thai"
+    if language == "th":
+        language = "thai"
     limit_context = min(max(1, limit_context), 5)
     
     backend = get_backend()
