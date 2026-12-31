@@ -80,7 +80,7 @@ The available tools are:
 | --- | --- |
 | `search_hybrid` | Best-default — combined keyword + semantic via RRF |
 | `search_by_keyword` | Trigram fuzzy match — top few matches for an exact Pāli term |
-| `survey_corpus` | Exhaustive coverage — exact total + per-pitaka + matched forms ("how many / every place X"); `mode=thorough` adds semantic recall |
+| `survey_corpus` | Exhaustive coverage — exact total + per-pitaka + matched forms ("how many / every place X"); `mode=thorough` adds semantic recall, `counts_only=true` leaves out the passages |
 | `search_semantic` | Pure vector similarity (Pāli-trained model not yet) |
 | `get_sutta` | Fetch any sutta in full by ID |
 | `get_reference` | Generate an academic citation |

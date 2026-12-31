@@ -11,6 +11,7 @@ Discipline ใน CLAUDE.md กฎข้อ 5. ทำให้ local install (SQ
 from __future__ import annotations
 
 import os
+import threading
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -20,6 +21,7 @@ load_dotenv()
 # --------------------------------------------------------------------------
 
 _connection_pool: pool.ThreadedConnectionPool | None = None
+_pool_lock = threading.Lock()
 
 
 def get_pool() -> pool.ThreadedConnectionPool:
@@ -30,19 +32,24 @@ def get_pool() -> pool.ThreadedConnectionPool:
     """
     global _connection_pool
     if _connection_pool is None:
-        from psycopg2 import pool
+        # FastMCP รัน tool ใน threadpool — คำขอแรกที่เข้ามาพร้อมกันห้ามสร้าง pool
+        # คนละตัว ไม่งั้น connection ถูกคืนผิด pool ("unkeyed connection").
+        # เช็กซ้ำใน lock เพราะ thread อื่นอาจสร้างเสร็จระหว่างที่เรารอ
+        with _pool_lock:
+            if _connection_pool is None:
+                from psycopg2 import pool
 
-        database_url = os.getenv("DATABASE_URL")
-        if not database_url:
-            raise RuntimeError(
-                "DATABASE_URL environment variable is required. "
-                "Copy .env.example to .env and set a secure password."
-            )
-        _connection_pool = pool.ThreadedConnectionPool(
-            minconn=1,
-            maxconn=10,
-            dsn=database_url,
-        )
+                database_url = os.getenv("DATABASE_URL")
+                if not database_url:
+                    raise RuntimeError(
+                        "DATABASE_URL environment variable is required. "
+                        "Copy .env.example to .env and set a secure password."
+                    )
+                _connection_pool = pool.ThreadedConnectionPool(
+                    minconn=1,
+                    maxconn=10,
+                    dsn=database_url,
+                )
     return _connection_pool
 
 

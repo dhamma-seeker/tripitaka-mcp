@@ -28,7 +28,7 @@ Tools are gated by question shape, not topic. Match what the user is asking agai
 
 | Question shape | Tool | Why |
 | --- | --- | --- |
-| "How many times does X appear / every place it's mentioned — exhaustive, don't miss any" | `survey_corpus` | Exact total + per-pitaka breakdown + matched word-forms; `mode=thorough` adds concept-level recall |
+| "How many times does X appear / every place it's mentioned — exhaustive, don't miss any" | `survey_corpus` | Exact total + per-pitaka breakdown + matched word-forms; `mode=thorough` adds concept-level recall; `counts_only=true` returns the numbers without the passages |
 | "Best few passages for a word / quick lookup" | `search_by_keyword` | Trigram match — ranked top results for canonical Pāli terms (`appamāda`, `ānāpānassati`) |
 | "Which suttas teach concept Z / discourses about X?" | `search_hybrid` | Combined keyword + semantic via RRF — best for concept landscape |
 | "Show me sutta X in full / quote it" | `get_sutta` | Returns segments with cross-reference URLs (whole sutta by default; for long ones see below) |

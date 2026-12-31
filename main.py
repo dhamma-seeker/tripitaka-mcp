@@ -28,6 +28,7 @@ from fastmcp import FastMCP
 from db.backend import get_backend
 from db.normalize import fold_pali
 from db.schema import create_tables
+from output_schemas import OUTPUT_SCHEMAS
 from sutta_definitions import classify_answer, find_definitions
 from sutta_verify import verify_quote as _verify_quote
 from sutta_titles import clean_title, last_heading
@@ -516,7 +517,8 @@ def _keyword_search_sqlite(
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["search_by_keyword"],
 )
 def search_by_keyword(
     keyword: str,
@@ -830,13 +832,16 @@ def _survey_sqlite(cur, keyword, language, pitaka, scope, page_size, cursor):
     forms_truncated = total_segments > _FORMS_SCAN_CAP
 
     # one page of results, canonical order (insertion order ≈ canonical)
-    cur.execute(
-        "SELECT seg.segment_id, sec.sutta_id, seg.text_pali, seg.text_english"
-        f"{base} ORDER BY seg.id LIMIT ? OFFSET ?",
-        where_params + [page_size, cursor],
-    )
-    cols = ["segment_id", "sutta_id", "text_pali", "text_english"]
-    results = [dict(zip(cols, row)) for row in cur.fetchall()]
+    # page_size=0 = counts_only → ไม่ต้องยิง query นี้เลย
+    results = []
+    if page_size:
+        cur.execute(
+            "SELECT seg.segment_id, sec.sutta_id, seg.text_pali, seg.text_english"
+            f"{base} ORDER BY seg.id LIMIT ? OFFSET ?",
+            where_params + [page_size, cursor],
+        )
+        cols = ["segment_id", "sutta_id", "text_pali", "text_english"]
+        results = [dict(zip(cols, row)) for row in cur.fetchall()]
 
     return {
         "total_segments": total_segments,
@@ -907,13 +912,16 @@ def _survey_postgres(cur, keyword, language, pitaka, scope, page_size, cursor):
     matched_forms = _matched_surface_forms(scanned, folded_kw, scope)
     forms_truncated = total_segments > _FORMS_SCAN_CAP
 
-    cur.execute(
-        "SELECT seg.segment_id, sec.sutta_id, seg.text_pali, seg.text_english"
-        f"{base} ORDER BY seg.id LIMIT %(limit)s OFFSET %(offset)s",
-        {**params, "limit": page_size, "offset": cursor},
-    )
-    cols = ["segment_id", "sutta_id", "text_pali", "text_english"]
-    results = [dict(zip(cols, row)) for row in cur.fetchall()]
+    # page_size=0 = counts_only → ไม่ต้องยิง query นี้เลย
+    results = []
+    if page_size:
+        cur.execute(
+            "SELECT seg.segment_id, sec.sutta_id, seg.text_pali, seg.text_english"
+            f"{base} ORDER BY seg.id LIMIT %(limit)s OFFSET %(offset)s",
+            {**params, "limit": page_size, "offset": cursor},
+        )
+        cols = ["segment_id", "sutta_id", "text_pali", "text_english"]
+        results = [dict(zip(cols, row)) for row in cur.fetchall()]
 
     return {
         "total_segments": total_segments,
@@ -1049,7 +1057,8 @@ _SEMANTIC_LOCAL = {
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["survey_corpus"],
 )
 def survey_corpus(
     keyword: str,
@@ -1061,6 +1070,7 @@ def survey_corpus(
     cursor: int = 0,
     sem_threshold: float = _SEM_DEFAULT_THRESHOLD,
     sem_limit: int = _SEM_DEFAULT_K,
+    counts_only: bool = False,
 ) -> dict[str, Any]:
     """Survey the whole Tipiṭaka for a term and return an exact, complete
     count.
@@ -1099,6 +1109,10 @@ def survey_corpus(
                        lower = stricter). Only used when mode="thorough".
         sem_limit: Max semantic hits (default 50, max 200). `capped` flags when
                    reached. Only used when mode="thorough".
+        counts_only: True returns the totals, `by_pitaka` and `matched_forms`
+                     without any passages (no `results`, no `page`); the
+                     numbers are the same exact ones. Suited to comparing many
+                     terms. `page_size` and `cursor` are ignored.
 
     Returns:
         A completeness contract: { query, language, match_scope, mode,
@@ -1126,7 +1140,8 @@ def survey_corpus(
     if not (keyword or "").strip():
         return {"error": "keyword must not be empty"}
 
-    page_size = min(max(1, page_size), 100)
+    # 0 = สัญญาณให้ _survey_* ข้าม query ดึงข้อความ
+    page_size = 0 if counts_only else min(max(1, page_size), 100)
     cursor = max(0, cursor)
     sem_limit = min(max(1, sem_limit), _SEM_MAX_K)
     folded_kw = fold_pali(keyword)
@@ -1158,6 +1173,27 @@ def survey_corpus(
         except Exception:
             pass
         backend.release(conn)
+
+    if counts_only:
+        # ไม่ใส่ results เป็น [] เพราะจะอ่านเป็น "ไม่พบ" ได้ — ตัด key ทิ้งแล้วบอก
+        # ด้วย counts_only: true แทน. matched_forms ต้องอยู่เสมอ: ผู้เรียกใช้
+        # ตรวจว่าตัวเลขนับคำที่ตั้งใจจริง
+        return {
+            "query": keyword,
+            "language": language,
+            "match_scope": match_scope,
+            "mode": mode,
+            "counts_only": True,
+            "lexical": {
+                "complete": True,
+                "total_segments": lex["total_segments"],
+                "total_suttas": lex["total_suttas"],
+                "by_pitaka": lex["by_pitaka"],
+                "matched_forms": lex["matched_forms"],
+                "forms_truncated": lex["forms_truncated"],
+            },
+            "semantic": {k: v for k, v in semantic.items() if k != "results"},
+        }
 
     total = lex["total_segments"]
     if total == 0:
@@ -1327,7 +1363,8 @@ def _build_outline(segments: list[dict[str, Any]]) -> list[dict[str, Any]]:
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["get_sutta"],
 )
 def get_sutta(
     sutta_id: str,
@@ -1645,7 +1682,8 @@ def get_sutta(
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["search_semantic"],
 )
 def search_semantic(
     query: str,
@@ -1900,7 +1938,8 @@ def _is_stopword(cur, token: str, enabled_cols: list[str]) -> bool:
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["search_hybrid"],
 )
 def search_hybrid(
     query: str,
@@ -2135,7 +2174,8 @@ def search_hybrid(
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["list_structure"],
 )
 def list_structure() -> dict[str, Any]:
     """Show the structure of all three pitakas, with coverage statistics.
@@ -2233,7 +2273,8 @@ def list_structure() -> dict[str, Any]:
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["get_reference"],
 )
 def get_reference(
     sutta_id: str,
@@ -2385,7 +2426,8 @@ def get_reference(
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["list_editions"],
 )
 def list_editions() -> list[dict[str, Any]]:
     """List the translation editions loaded on the server, with coverage
@@ -2461,7 +2503,8 @@ def list_editions() -> list[dict[str, Any]]:
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["compare_translations"],
 )
 def compare_translations(
     segment_id: str,
@@ -2583,7 +2626,8 @@ def compare_translations(
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["get_word_definition"],
 )
 def get_word_definition(word: str, language: Literal["en", "thai", "th", "all"] = "all", limit_context: int = 3) -> dict[str, Any]:
     """Look up the dictionary meaning of a Pāli word, with examples from the
@@ -2846,7 +2890,8 @@ def get_word_definition(word: str, language: Literal["en", "thai", "th", "all"] 
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["verify_quote"],
 )
 def verify_quote(text: str, limit: int = 3) -> dict[str, Any]:
     """Check whether a quotation attributed to the Buddha is really in the Pāli
@@ -2982,7 +3027,8 @@ def verify_quote(text: str, limit: int = 3) -> dict[str, Any]:
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["define_from_suttas"],
 )
 def define_from_suttas(term: str, limit: int = 5, include_similes: bool = True) -> dict[str, Any]:
     """Find how the suttas and Vinaya define a Pāli term in their own words.
@@ -3085,6 +3131,8 @@ def define_from_suttas(term: str, limit: int = 5, include_similes: bool = True) 
             }
             if r.get("duplicates"):
                 item["also_appears_elsewhere"] = r["duplicates"]
+            if r.get("context"):
+                item["context"] = True
             definitions.append(item)
         guidance = {
             "ekamsa": (
@@ -3146,7 +3194,8 @@ def define_from_suttas(term: str, limit: int = 5, include_similes: bool = True) 
         "destructiveHint": False,
         "idempotentHint": True,
         "openWorldHint": False,
-    }
+    },
+    output_schema=OUTPUT_SCHEMAS["parse_pali_word"],
 )
 def parse_pali_word(word: str) -> dict[str, Any]:
     """Strip Pāli inflectional endings to suggest possible stems (dictionary

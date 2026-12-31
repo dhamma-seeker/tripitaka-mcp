@@ -19,6 +19,8 @@ import os
 
 from pydantic import BaseModel
 
+from output_schemas import OUTPUT_SCHEMAS
+
 # ──────────────────────────────────────────────────────────────────────────
 # ui:// resource URIs
 # ──────────────────────────────────────────────────────────────────────────
@@ -176,6 +178,7 @@ def register_mcp_app_ui(mcp, get_sutta, reader_base: str | None = None) -> list[
             "idempotentHint": True,
             "openWorldHint": False,
         },
+        output_schema=OUTPUT_SCHEMAS["open_sutta_viewer"],
     )
     def open_sutta_viewer(
         sutta_id: str,
