@@ -249,6 +249,7 @@ OUTPUT_SCHEMAS: dict[str, Schema] = {
                 source_layer=STR_N,
                 block=_arr(_obj(segment_id=STR, pali=STR_N, english=STR_N)),
                 also_appears_elsewhere=INT,
+                context=BOOL,
                 cross_reference=_XREF,
             )
         ),

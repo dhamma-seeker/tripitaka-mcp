@@ -3131,6 +3131,8 @@ def define_from_suttas(term: str, limit: int = 5, include_similes: bool = True) 
             }
             if r.get("duplicates"):
                 item["also_appears_elsewhere"] = r["duplicates"]
+            if r.get("context"):
+                item["context"] = True
             definitions.append(item)
         guidance = {
             "ekamsa": (

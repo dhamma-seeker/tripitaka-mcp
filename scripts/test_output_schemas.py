@@ -7,7 +7,7 @@ schema อยู่ใน output_schemas.py แยกจากโค้ดที
 2. ฟิลด์จริงไม่อยู่ใน schema → ไม่มีอะไรพัง แต่โค้ดที่เรียก tool ไม่รู้ว่ามีฟิลด์นั้น
 
 เทสนี้ตรวจทั้งสองทาง รวมกรณี error/ไม่พบ และตรวจว่า `counts_only` ให้ตัวเลข
-เดียวกับการเรียกปกติโดยไม่แนบข้อความ.
+เดียวกับการเรียกปกติโดยไม่แนบข้อความ และ `define_from_suttas` ส่งธง `context`.
 
 ใช้ (รันกับทั้งสอง backend):
     MCP_URL=http://127.0.0.1:8765/mcp .venv/bin/python scripts/test_output_schemas.py
@@ -164,6 +164,17 @@ async def main(url: str) -> int:
                     report(label, None)
             except Exception as e:
                 report(label, f"call failed: {e}")
+
+        # อุปมาฌานไม่เอ่ยคำว่า jhāna — ต้องมีธงบอก ไม่งั้นอ่านเป็นนิยามของศัพท์
+        label = "define_from_suttas flags context similes: jhāna"
+        try:
+            rows = (
+                await client.call_tool("define_from_suttas", {"term": "jhāna"})
+            ).structured_content["definitions"]
+            flagged = [r["segment_id"] for r in rows if r.get("context") is True]
+            report(label, None if flagged else "no row carries context: true")
+        except Exception as e:
+            report(label, f"call failed: {e}")
 
     print(f"\n{'❌ ' + str(failures) + ' failed' if failures else '✅ all passed'}")
     return 1 if failures else 0

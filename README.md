@@ -368,6 +368,7 @@ tripitaka-mcp/
 │   ├── test_corpus_parity.py         # Check the corpus against the bilara-data clone it claims parity with
 │   ├── test_definitions.py           # `define_from_suttas` regression + snapshot + backend parity
 │   ├── test_verify_quote.py          # `verify_quote` regression, both backends
+│   ├── test_connection_pool.py       # first requests share one connection pool
 │   ├── test_output_schemas.py        # tool results match their declared schemas
 │   ├── test_survey_counts.py         # `survey_corpus` count drift
 │   ├── test_pagination.py            # Slice / window / offset behaviour
