@@ -48,6 +48,6 @@
     "4. command ต้องเป็น absolute path (Claude Desktop ไม่อ่าน shell PATH) — หา path: `which npx`, `which python`",
     "5. env.PATH จำเป็นสำหรับ nvm user: ไม่งั้น npx จะเรียก node เก่าที่ไม่มี `node:path` module",
     "6. ลบ _comment / _notes ออกก่อนใช้จริง (JSON parser ของ Claude ไม่สนใจ field ที่ไม่รู้จัก แต่เอาออกเพื่อความสะอาด)",
-    "7. ปลั๊ก-อิน Claude skill — copy `skills/tipitaka-research.md` ไป `~/.claude/skills/` เพื่อ auto-activate workflow ที่จัดมาให้ (ดู skills/README.md)"
+    "7. ปลั๊ก-อิน Claude skill — copy โฟลเดอร์ `skills/tipitaka-research/` ไป `~/.claude/skills/` เพื่อ auto-activate workflow ที่จัดมาให้ (ดู skills/README.md)"
   ]
 }

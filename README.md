@@ -27,12 +27,13 @@ It lets AI clients such as Claude or Cursor look up suttas, quote the teachings,
 - **Translation comparison** across editions, aligned segment by segment.
 - **Dictionary bridge** with 20,000+ entries. Look up Pāli words in the English dictionaries (PTS, DPPN) and Thai terms (`สติ`) in P. A. Payutto's dictionary.
 - **Sutta fetch and citations.** Get a sutta by ID (`mn1`, `pli-tv-bu-vb-pj1`, `patthana1.1`) and generate a properly formatted academic citation.
+- **Parallels.** Find other versions of a sutta in the Pāli canon and in Chinese, Sanskrit, Tibetan and Gāndhārī collections, and the texts that quote it, from SuttaCentral's parallels table.
 - **Pāli word analyzer** that strips inflectional suffixes to find the root form when a dictionary lookup misses (`bhikkhūnaṁ` → `bhikkhu`).
 - **Cross-reference URLs in every response:** a clickable deep link into the project's own bilingual reader (Pāli + English, with a segment anchor that highlights the cited verse). The reader renders SuttaCentral's `bilara-data` verbatim, so it is the authoritative text, and AI clients surface the link so users can verify the source in one click.
 - **Dual transport:** legacy SSE (`/sse`) and canonical Streamable HTTP (`/mcp`, MCP spec 2025-03-26).
 - **MCP resources:** `tripitaka://structure`, `tripitaka://sutta/{id}`, `tripitaka://word/{w}`, for clients that pin context as resources.
 - **Curated reference pages** at [`/topics/*`](https://mcp.tripitaka-mcp.com/topics/): six markdown pages covering canon structure, getting started and tool selection, places (Mahājanapada, holy sites, cosmology), 10 foundational themes with locus classicus, about 30 major figures, and a phase-based timeline of the Buddha's 45-year mission. Sutta IDs are verified against live data, and an AI client can fetch one page instead of running 30+ tool calls.
-- **Claude skill.** `skills/tipitaka-research.md` is a ready-to-install workflow file that turns on a multi-step research pattern (clarify → verify coverage → search → drill in → cite) on Claude Desktop and Claude Code.
+- **Research skill.** A workflow for multi-step research (clarify → verify coverage → search → drill in → cite). The server offers it over MCP ([SEP-2640](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2640)) at `skill://tipitaka-research/SKILL.md`, so clients that support the extension find it on connecting. For other clients, copy [`skills/tipitaka-research/`](./skills/tipitaka-research/SKILL.md).
 - **Postman collection** included for testing the API.
 
 ## 🏗️ Tech stack
@@ -78,7 +79,7 @@ which npx
 }
 ```
 
-**3.** Quit Claude Desktop completely (`⌘Q` on macOS, tray → Quit on Windows) and reopen. The 🔌 indicator in the bottom-left should show `tripitaka` with 14 tools available.
+**3.** Quit Claude Desktop completely (`⌘Q` on macOS, tray → Quit on Windows) and reopen. The 🔌 indicator in the bottom-left should show `tripitaka` with 15 tools available.
 
 > _The first connection takes 5 to 10 seconds_ while `npx` downloads `mcp-remote` on demand. Give Claude Desktop a moment after the restart before deciding it failed.
 
@@ -293,17 +294,17 @@ The remote entries route through [`mcp-remote`](https://www.npmjs.com/package/mc
 
 ### Optional: install the research skill
 
-On Claude Desktop and Claude Code, copying the bundled skill turns on the multi-step research workflow:
+Clients that support Skills over MCP get the skill from the server. On others, such as Claude Code with a local skills folder, copy it:
 
 ```bash
 mkdir -p ~/.claude/skills
-cp skills/tipitaka-research.md ~/.claude/skills/
-# Restart Claude Desktop (Cmd+Q then reopen) to pick up the skill
+cp -r skills/tipitaka-research ~/.claude/skills/
+# Restart the client to pick up the skill
 ```
 
 Details in [`skills/README.md`](./skills/README.md).
 
-## 📦 MCP tools (14 total)
+## 📦 MCP tools (15 total)
 
 | Tool | Description |
 |---|---|
@@ -315,6 +316,7 @@ Details in [`skills/README.md`](./skills/README.md).
 | `get_sutta` | Fetch a sutta by ID (e.g. `mn1`, `dn22`, `dhp1-20`) with cross-reference URLs. Whole sutta by default; for long ones use `mode="outline"` (table of contents, no text), `around="<segment_id>"`+`window` (context around a hit), or `segment_range`/`offset`+`limit` to fetch just a slice. |
 | `open_sutta_viewer` | Interactive sutta viewer (MCP Apps). Renders the sutta inline in the chat as Pāli + English side by side, with the cited segment highlighted. The calling model can attach an AI translation of the displayed segments into the user's own language (`translations` param) as a clearly badged third row; the canon itself stays Pāli + English. Needs an MCP Apps-capable host (Claude, Claude Desktop, VS Code Copilot, and others); on other hosts it falls back to text. |
 | `get_reference` | Generate a properly formatted academic citation with all source URLs. |
+| `get_parallels` | List a sutta's known parallels: other versions in Pāli, Chinese, Sanskrit, Tibetan and Gāndhārī, and texts that quote or retell it. Says whether the whole text corresponds or only a passage. Accepts ids from other collections too (`ma98`). The server holds no text outside the Pāli canon, so those come back as ids. |
 | `compare_translations` | Compare renderings of a single segment across editions. |
 | `list_structure` | Show the Tipiṭaka structure with segment-count coverage per nikāya. |
 | `list_editions` | List any additional translation editions loaded beyond the bundled Pāli + English. The public server currently carries none, so it answers plainly that there are no extra editions. |
@@ -337,12 +339,14 @@ Embedding the Thai edition, and training on synthetic question data to improve c
 
 ```text
 tripitaka-mcp/
-├── main.py                       # Main MCP Server (14 tools, 1 resource + 2 resource templates)
+├── main.py                       # Main MCP Server (15 tools, resources, skills)
 ├── cli.py                        # `tripitaka-mcp` CLI (init / serve) for the pipx edition
 ├── sutta_verify.py               # Quote matching behind `verify_quote`
 ├── output_schemas.py             # Declared result fields for every tool
 ├── sutta_definitions.py          # Canonical definition formulas behind `define_from_suttas`
 ├── sutta_titles.py               # Sutta title resolution
+├── sutta_parallels/              # Parallels lookup + bundled data behind `get_parallels`
+├── mcp_skills.py                 # Serves skills/ over MCP (SEP-2640)
 ├── mcp_app.py                    # MCP Apps registration (env-gated, `TRIPITAKA_MCP_APP`)
 ├── db/
 │   ├── connection.py             # Database connection pool
@@ -371,6 +375,8 @@ tripitaka-mcp/
 │   ├── test_verify_quote.py          # `verify_quote` regression, both backends
 │   ├── test_connection_pool.py       # first requests share one connection pool
 │   ├── test_output_schemas.py        # tool results match their declared schemas
+│   ├── build_parallels.py            # Rebuild sutta_parallels/data.json.gz from SuttaCentral
+│   ├── test_parallels_skills.py      # `get_parallels` + Skills over MCP
 │   ├── test_survey_counts.py         # `survey_corpus` count drift
 │   ├── test_pagination.py            # Slice / window / offset behaviour
 │   └── test_mcp_prompts.py           # Prompt-level test — a real model picks the tools, a judge reads the answer
@@ -390,7 +396,7 @@ tripitaka-mcp/
 │   └── timeline.md               # Phase-based timeline of the 45-year teaching career
 ├── skills/                       # Portable Claude skills for AI clients
 │   ├── README.md                 # How to install
-│   └── tipitaka-research.md      # Multi-step research workflow
+│   └── tipitaka-research/SKILL.md  # Multi-step research workflow
 ├── infra/                        # Reverse proxy + deploy config
 │   ├── Caddyfile                 # Caddy: TLS, CORS for /mcp, /topics, /sse, /mcp
 │   ├── Dockerfile.caddy          # Caddy + caddy-ratelimit plugin

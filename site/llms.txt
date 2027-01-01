@@ -34,5 +34,5 @@
 
 ## Optional
 
-- [Research workflow skill](https://github.com/dhamma-seeker/tripitaka-mcp/blob/main/skills/tipitaka-research.md): Multi-step research pattern (clarify → verify coverage → search → drill → cite) for AI clients doing scriptural research.
+- [Research workflow skill](https://github.com/dhamma-seeker/tripitaka-mcp/blob/main/skills/tipitaka-research/SKILL.md): Multi-step research pattern (clarify → verify coverage → search → drill → cite) for AI clients doing scriptural research.
 - [Project landing page](https://tripitaka-mcp.com/): Marketing overview, coverage stats, example queries.

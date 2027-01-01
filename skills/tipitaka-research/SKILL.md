@@ -16,13 +16,14 @@ This skill packages the proven multi-step workflow for researching Buddhist scri
 3. **Pick the right tool for the question shape:**
    - "How many times does X appear / every place it's mentioned (exhaustive, don't miss any)?" → `survey_corpus` (exact total + per-pitaka + matched forms; `mode=thorough` adds concept recall). Comparing several terms → pass `counts_only=true` for the numbers alone, check `matched_forms`, then rerun without it for the terms you will quote
    - "Best few passages for a word / quick keyword lookup" → `search_by_keyword` (trigram, ranked)
-   - "Which suttas teach concept Y / discourses about topic Z?" → `search_hybrid` (RRF = keyword + semantic)
+   - "Which suttas teach concept Y / discourses about topic Z?" → `search_hybrid` (RRF = keyword + semantic; hosted server only, so on a local install use `search_by_keyword` with several Pāli terms)
    - "Show me sutta X in full" → `get_sutta`
    - The user wants to *read* a sutta and the host renders MCP Apps → `open_sutta_viewer` (interactive Pāli+English panel inline; highlight a segment with `around`; for non-English conversations attach your translation of the displayed segments via `translations`/`translation_language`/localized `translation_disclaimer`)
    - "What's the structure / table of contents / how many sections of sutta X?" → `get_sutta(sutta_id, mode="outline")` (section titles + counts, no text — cheap; don't fetch the whole sutta and parse it yourself)
    - "Read the context around this segment" → `get_sutta(sutta_id, around="<segment_id>", window=N)` (search tools hand you the segment_id)
    - "Compare translations of segment X" → `compare_translations`
    - "Generate a citation for sutta X" → `get_reference`
+   - "Are there other versions of sutta X (Chinese, Sanskrit, Tibetan)? / Which texts quote it?" → `get_parallels`. Check `whole_text` before calling two suttas parallel: `false` means only a passage corresponds. The server holds no text for anything under `elsewhere`, so give its id and collection and don't describe what it says. An empty result means SuttaCentral lists none, not that none exist
    - "What's in the Tipiṭaka structure / what's loaded?" → `list_structure`
    - "What does Pāli word X mean?" → `get_word_definition` (Pāli word → PTS/DPPN English; for the ป.อ. ปยุตฺโต Thai dictionary, look up the Thai spelling, e.g. `สติ`)
    - "Decompose this Pāli compound/inflected form" → `parse_pali_word`

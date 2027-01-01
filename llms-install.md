@@ -70,7 +70,7 @@ The client must be **fully quit and reopened** — closing the window is not eno
 
 ### Step 4: Verify
 
-After restart, the client's MCP indicator (🔌 in Claude Desktop's bottom-left) should show `tripitaka` connected with **12 tools** and **3 resources**.
+After restart, the client's MCP indicator (🔌 in Claude Desktop's bottom-left) should show `tripitaka` connected with **15 tools**.
 
 > First-run takes 5–10 seconds while `npx` downloads the `mcp-remote` package on demand. Subsequent restarts are instant.
 
@@ -84,13 +84,17 @@ The available tools are:
 | `search_semantic` | Pure vector similarity (Pāli-trained model not yet) |
 | `get_sutta` | Fetch any sutta in full by ID |
 | `get_reference` | Generate an academic citation |
+| `get_parallels` | Other versions of a sutta (Pāli, Chinese, Sanskrit, Tibetan) and texts that quote it |
 | `compare_translations` | Side-by-side renderings of one segment across editions |
 | `list_structure` | Tipiṭaka tree with segment counts |
 | `list_editions` | Available translation editions |
 | `get_word_definition` | Dictionary lookup: Pāli words in English, Thai terms in Thai |
+| `define_from_suttas` | How the suttas and Vinaya define a term in their own words |
+| `verify_quote` | Check whether a line is really in the canon, and where |
+| `open_sutta_viewer` | Read a sutta in an interactive panel (hosts with MCP Apps) |
 | `parse_pali_word` | Strip inflectional suffixes to recover root forms |
 
-Resources: `tripitaka://structure`, `tripitaka://sutta/{sutta_id}`, `tripitaka://word/{word}`.
+Resources: `tripitaka://structure`, `tripitaka://sutta/{sutta_id}`, `tripitaka://word/{word}`, and the research skill at `skill://tipitaka-research/SKILL.md`.
 
 ## Sample tool call to verify the install
 
@@ -124,7 +128,7 @@ Then add this to the client's MCP config (no `npx`, no `mcp-remote`):
 }
 ```
 
-The local edition serves 9 of the 12 tools by default (everything except `search_semantic` / `search_hybrid`, which need the hosted server's vector database — `survey_corpus` works locally in lexical-only mode). The interactive sutta viewer `open_sutta_viewer` is opt-in for local installs: add `"TRIPITAKA_MCP_APP": "1"` to the server's `env` block to enable it — it is fully offline (the viewer UI ships inside the package, no CDN). Keyword search uses SQLite FTS5 and is diacritic-insensitive.
+The local edition serves 12 of the 15 tools by default (everything except `search_semantic` / `search_hybrid`, which need the hosted server's vector database — `survey_corpus` works locally in lexical-only mode). The interactive sutta viewer `open_sutta_viewer` is opt-in for local installs: add `"TRIPITAKA_MCP_APP": "1"` to the server's `env` block to enable it — it is fully offline (the viewer UI ships inside the package, no CDN). Keyword search uses SQLite FTS5 and is diacritic-insensitive.
 
 ## Self-host the full hosted stack (only if user asks)
 

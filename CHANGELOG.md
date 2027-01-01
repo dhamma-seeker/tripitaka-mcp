@@ -6,6 +6,9 @@ All notable changes to Tripitaka MCP are documented here. Format loosely follows
 ## [Unreleased]
 
 ### Changed
+- The research skill moved from `skills/tipitaka-research.md` to
+  `skills/tipitaka-research/SKILL.md`, the layout the Agent Skills format requires.
+  Copy the folder, not the file, when installing it by hand.
 - New visual design for the site, the reader, the embed and the in-chat viewer:
   glass surfaces over the six rays (chabbaṇṇaraṁsi), replacing the gold and
   parchment palette. Four of the colours are pitched to the flowers and star
@@ -17,6 +20,15 @@ All notable changes to Tripitaka MCP are documented here. Format loosely follows
   for readers who ask for reduced transparency or more contrast.
 
 ### Added
+- `get_parallels` lists the known parallels of a sutta: other versions in the Pāli
+  canon and in Chinese, Sanskrit, Tibetan and Gāndhārī collections, and texts that
+  quote or retell it. It says whether the whole text corresponds or only a passage,
+  and links passages to their segment. Ids from other collections work too, so
+  `ma98` leads back to MN 10 and DN 22. The data is SuttaCentral's parallels table,
+  bundled with the code, so no database change is needed.
+- The research skill is now served over MCP (SEP-2640) at
+  `skill://tipitaka-research/SKILL.md`. Clients that support the extension find it
+  on connecting.
 - `survey_corpus` takes `counts_only=true`: the same exact totals, `by_pitaka` and
   `matched_forms`, without the passages. Comparing several terms no longer means
   pulling twenty segments for each one.
