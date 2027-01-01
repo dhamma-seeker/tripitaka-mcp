@@ -7,7 +7,8 @@ schema อยู่ใน output_schemas.py แยกจากโค้ดที
 2. ฟิลด์จริงไม่อยู่ใน schema → ไม่มีอะไรพัง แต่โค้ดที่เรียก tool ไม่รู้ว่ามีฟิลด์นั้น
 
 เทสนี้ตรวจทั้งสองทาง รวมกรณี error/ไม่พบ และตรวจว่า `counts_only` ให้ตัวเลข
-เดียวกับการเรียกปกติโดยไม่แนบข้อความ และ `define_from_suttas` ส่งธง `context`.
+เดียวกับการเรียกปกติโดยไม่แนบข้อความ `define_from_suttas` ส่งธง `context` และ
+พจนานุกรมทุกฉบับมีข้อมูลจริง (ตารางว่างตอบ "not found" ซึ่งผ่าน schema).
 
 ใช้ (รันกับทั้งสอง backend):
     MCP_URL=http://127.0.0.1:8765/mcp .venv/bin/python scripts/test_output_schemas.py
@@ -78,6 +79,14 @@ COUNTS = [
     ("ānāpānassati", "stem", None),
     ("sati", "word", "vinaya"),
     ("zxqwvbqq", "word", None),
+]
+# (word, language, source ที่ต้องเจอ) — คำละฉบับ ให้ครบทุกฉบับที่โหลด
+DICTIONARY = [
+    ("sati", "all", "pts"),
+    ("sāvatthī", "en", "dppn"),
+    ("ajjuka", "en", "dhammika"),
+    ("สติ", "thai", "payutto"),
+    ("สติ", "th", "payutto"),
 ]
 COUNT_FIELDS = ("complete", "total_segments", "total_suttas", "by_pitaka", "matched_forms")
 
@@ -162,6 +171,22 @@ async def main(url: str) -> int:
                     report(label, "counts_only flag missing")
                 else:
                     report(label, None)
+            except Exception as e:
+                report(label, f"call failed: {e}")
+
+        for word, lang, source in DICTIONARY:
+            label = f"dictionary has data: {word} [{lang}] in {source}"
+            try:
+                got = (
+                    await client.call_tool(
+                        "get_word_definition", {"word": word, "language": lang}
+                    )
+                ).structured_content
+                sources = [d["source"] for d in got.get("definitions", [])]
+                report(
+                    label,
+                    None if source in sources else f"got {sources or got.get('error')}",
+                )
             except Exception as e:
                 report(label, f"call failed: {e}")
 

@@ -37,7 +37,7 @@ Tools are gated by question shape, not topic. Match what the user is asking agai
 | "Read the context around segment X (e.g. a search hit)" | `get_sutta(around="…", window=N)` | N segments either side of a segment_id — without pulling the whole sutta |
 | "Compare translations of segment X" | `compare_translations` | Side-by-side renderings across editions |
 | "Generate a citation for sutta X" | `get_reference` | Properly formatted academic citation + source URLs |
-| "What does Pāli word X mean?" | `get_word_definition` | Looks up in P. A. Payutto's Thai Buddhist dictionary, PTS, DPPN |
+| "What does Pāli word X mean?" | `get_word_definition` | Pāli words are found in PTS and DPPN (English). P. A. Payutto's Thai dictionary is looked up by Thai spelling, e.g. `สติ` |
 | "Decompose this Pāli compound / inflected form" | `parse_pali_word` | Strips suffixes to recover the root form (`bhikkhūnaṁ` → `bhikkhu`) |
 | "What's the structure of the canon / what's loaded?" | `list_structure` | Tipiṭaka tree with live segment counts |
 | "Which translation editions exist?" | `list_editions` | Lists all loaded editions per language |
