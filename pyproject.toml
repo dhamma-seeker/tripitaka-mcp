@@ -30,6 +30,7 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "pydantic>=2.0.0",
     "platformdirs>=4.0.0",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -55,11 +56,16 @@ Install = "https://tripitaka-mcp.com/install/"
 # pipx แยก venv ให้ → top-level module ไม่ชนกับอะไร.
 [tool.setuptools]
 py-modules = [
-    "main", "cli", "mcp_app", "mcp_app_viewer_html",
+    "main", "cli", "mcp_app", "mcp_app_viewer_html", "mcp_skills",
     "output_schemas", "sutta_definitions", "sutta_strata", "sutta_titles",
     "sutta_verify",
 ]
 
 [tool.setuptools.packages.find]
-include = ["db*", "embedding*"]
+include = ["db*", "embedding*", "sutta_parallels", "skills"]
 exclude = ["reader*", "api*", "scripts*", "site*", "topics*", "docs*", "infra*", "tests*"]
+
+# ข้อมูลที่ต้องติดไปกับ pipx install ด้วย — main.py อ่านทั้งสองที่ตอนเริ่ม
+[tool.setuptools.package-data]
+sutta_parallels = ["data.json.gz"]
+skills = ["*/**"]

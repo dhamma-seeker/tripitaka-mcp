@@ -70,7 +70,7 @@ All seven canonical books are loaded with Pāli text. SuttaCentral's bilara-data
 - Citation: `get_reference(sutta_id="dn22")`
 - Live structure (this page's source data): `list_structure()`
 
-For details on which tool to pick, see the [tipitaka-research](../skills/tipitaka-research.md) skill that ships with this server.
+For details on which tool to pick, see the [tipitaka-research](../skills/tipitaka-research/SKILL.md) skill that ships with this server.
 
 ## External references
 

@@ -37,6 +37,13 @@ Thanks to the SuttaCentral community for producing the digital Tipiṭaka
 with segment-level alignment between the Pāli and its translations —
 this is what makes Dictionary Bridge and Translation Comparison possible.
 
+#### SuttaCentral parallels
+
+`get_parallels` uses the parallels table from [github.com/suttacentral/sc-data](https://github.com/suttacentral/sc-data),
+the work of many scholars, and the verse numbering in `bilara-data`. SuttaCentral's
+[licensing page](https://suttacentral.net/licensing) treats information on parallels as
+reference data outside the scope of copyright.
+
 ### 3. Thai Translations (CC0)
 
 **Translators**:

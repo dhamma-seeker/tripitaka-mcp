@@ -4,7 +4,7 @@ A practical guide for AI clients (Claude Desktop, Cline, Cursor, etc.) and human
 
 ## What this server does
 
-The Tripitaka MCP server exposes **12 tools and 3 resources** giving an AI assistant first-class access to the Pāli Tipiṭaka — the foundational scripture of Theravāda Buddhism. The corpus loaded here is at parity with [SuttaCentral's bilara-data](https://github.com/suttacentral/bilara-data):
+The Tripitaka MCP server exposes **15 tools**, plus resources and a research skill, giving an AI assistant first-class access to the Pāli Tipiṭaka — the foundational scripture of Theravāda Buddhism. The corpus loaded here is at parity with [SuttaCentral's bilara-data](https://github.com/suttacentral/bilara-data):
 
 - **Sutta Piṭaka** (~284K segments) — Pāli + Bhikkhu Sujato English
 - **Vinaya Piṭaka** (~71K segments) — Pāli + Bhikkhu Brahmali English
@@ -36,6 +36,7 @@ Tools are gated by question shape, not topic. Match what the user is asking agai
 | "Structure / table of contents / how many sections of sutta X?" | `get_sutta(mode="outline")` | Section titles + counts + ids, **no text** — cheap; don't fetch the whole sutta to derive structure |
 | "Read the context around segment X (e.g. a search hit)" | `get_sutta(around="…", window=N)` | N segments either side of a segment_id — without pulling the whole sutta |
 | "Compare translations of segment X" | `compare_translations` | Side-by-side renderings across editions |
+| "Are there other versions of sutta X? Which texts quote it?" | `get_parallels` | Parallels in Pāli, Chinese, Sanskrit, Tibetan and Gāndhārī; `whole_text` says whether the whole sutta corresponds or only a passage |
 | "Generate a citation for sutta X" | `get_reference` | Properly formatted academic citation + source URLs |
 | "What does Pāli word X mean?" | `get_word_definition` | Pāli words are found in PTS and DPPN (English). P. A. Payutto's Thai dictionary is looked up by Thai spelling, e.g. `สติ` |
 | "Decompose this Pāli compound / inflected form" | `parse_pali_word` | Strips suffixes to recover the root form (`bhikkhūnaṁ` → `bhikkhu`) |
@@ -46,7 +47,7 @@ Tools are gated by question shape, not topic. Match what the user is asking agai
 
 ## Prompt patterns that work well
 
-These come from real Claude Desktop sessions and are the same patterns the bundled [`tipitaka-research`](https://github.com/dhamma-seeker/tripitaka-mcp/blob/main/skills/tipitaka-research.md) skill enforces.
+These come from real Claude Desktop sessions and are the same patterns the bundled [`tipitaka-research`](https://github.com/dhamma-seeker/tripitaka-mcp/blob/main/skills/tipitaka-research/SKILL.md) skill enforces.
 
 ### Verify before claiming
 

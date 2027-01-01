@@ -1,6 +1,6 @@
 # Places in the Pāli Canon (Tipiṭaka)
 
-> Geography of the suttas — major loci that recur across the canon. For a comprehensive prosopography of single-mention place names, cross-reference with [Malalasekera's *Dictionary of Pali Proper Names*](https://www.palikanon.com/english/pali_names/dic_idx.html) (DPPN). To compile something custom, use the MCP server tools and the [tipitaka-research](../skills/tipitaka-research.md) skill — that workflow reproduces consistent results.
+> Geography of the suttas — major loci that recur across the canon. For a comprehensive prosopography of single-mention place names, cross-reference with [Malalasekera's *Dictionary of Pali Proper Names*](https://www.palikanon.com/english/pali_names/dic_idx.html) (DPPN). To compile something custom, use the MCP server tools and the [tipitaka-research](../skills/tipitaka-research/SKILL.md) skill — that workflow reproduces consistent results.
 
 ## Scope and disclaimers
 
@@ -73,7 +73,7 @@ Not geographical locations but realms of existence (*loka*) that recur in the ca
 
 ## Compiling a fresh exhaustive list
 
-If you need a comprehensive list right now, use the MCP server with the [`tipitaka-research`](../skills/tipitaka-research.md) skill loaded. The proven workflow:
+If you need a comprehensive list right now, use the MCP server with the [`tipitaka-research`](../skills/tipitaka-research/SKILL.md) skill loaded. The proven workflow:
 
 1. Run `list_structure` to confirm coverage
 2. Search-verify a batch of 8-10 well-known place names (`Jetavane`, `Veḷuvane`, `Isipatane`, `Kusinārāyaṁ`, `Kapilavatthusmiṁ`, etc.) to discover what's in the data

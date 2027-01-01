@@ -76,6 +76,19 @@ _HIT: dict[str, Schema] = {
 }
 _SURVEY_HIT = {k: v for k, v in _HIT.items() if k != "text_thai"}
 
+_TITLE_N: Schema = {
+    "type": ["object", "null"],
+    "properties": {"pali": STR_N, "english": STR_N},
+}
+_PARALLEL: dict[str, Schema] = {
+    "id": STR,
+    "relation": STR,
+    "whole_text": BOOL,
+    "this_id": STR,
+    "this_segment_id": STR,
+    "this_last_segment_id": STR,
+}
+
 OUTPUT_SCHEMAS: dict[str, Schema] = {
     "search_by_keyword": _list_tool(
         **_HIT, edition=STR_N, similarity=NUM, word_similarity=NUM
@@ -167,6 +180,29 @@ OUTPUT_SCHEMAS: dict[str, Schema] = {
         ),
         segment_count=INT,
         citation_format=STR,
+        cross_reference=_XREF,
+    ),
+    "get_parallels": _tool(
+        sutta_id=STR,
+        title=_TITLE_N,
+        total_in_corpus=INT,
+        total_elsewhere=INT,
+        elsewhere_by_language=_map(INT),
+        in_corpus=_arr(
+            _obj(
+                **_PARALLEL,
+                sutta_id=STR,
+                sutta_ids=_arr(STR),
+                segment_id=STR,
+                last_segment_id=STR,
+                title=_TITLE_N,
+                cross_reference=_XREF,
+            )
+        ),
+        elsewhere=_arr(_obj(**_PARALLEL, collection=STR_N, language=STR_N)),
+        page=_obj(offset=INT, limit=INT, next_offset=INT_N),
+        source=STR,
+        message=STR,
         cross_reference=_XREF,
     ),
     "list_editions": _list_tool(

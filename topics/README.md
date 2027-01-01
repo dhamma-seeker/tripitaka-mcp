@@ -32,7 +32,7 @@ Pages here are markdown only — no build step, no JS, no HTML. To add or improv
 2. Verify links work (cross-references should be either relative `[other.md](other.md)` or full URLs)
 3. Open a PR; on merge the file is served live within minutes
 
-Every fact on a page should be **citable** — link the SuttaCentral URL of any sutta you reference, and note the source for any external claim (Malalasekera, Bhikkhu Bodhi, archaeology, etc.). The conventions match the [`tipitaka-research`](../skills/tipitaka-research.md) skill that AI clients use.
+Every fact on a page should be **citable** — link the SuttaCentral URL of any sutta you reference, and note the source for any external claim (Malalasekera, Bhikkhu Bodhi, archaeology, etc.). The conventions match the [`tipitaka-research`](../skills/tipitaka-research/SKILL.md) skill that AI clients use.
 
 ## License
 

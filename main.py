@@ -20,11 +20,13 @@ Tools:
 import json
 import os
 import re
+from collections import Counter
 from typing import Any, Literal
 
 from dotenv import load_dotenv
 from fastmcp import FastMCP
 
+import sutta_parallels
 from db.backend import get_backend
 from db.normalize import fold_pali
 from db.schema import create_tables
@@ -138,6 +140,9 @@ def _build_instructions() -> str:
         "- Several translations of one line: `compare_translations`. A "
         "formatted citation: `get_reference`. What is loaded: "
         "`list_structure`, `list_editions`.\n"
+        "- Other versions of a sutta, in the Pāli canon or in Chinese, "
+        "Sanskrit and Tibetan collections, and texts that quote it: "
+        "`get_parallels`.\n"
         "\n"
         "Citations and links: every result carries "
         "`cross_reference.tripitaka_mcp_reader`. Its `url` opens the sutta in "
@@ -2415,6 +2420,150 @@ def get_reference(
 
 
 # =============================================================================
+# MCP Tools — Parallels
+# =============================================================================
+
+
+def _sutta_titles(cur, sutta_ids: set[str]) -> dict[str, dict[str, str | None]]:
+    """{sutta_id: {pali, english}} ในการ query ครั้งเดียว — กฎเดียวกับ get_reference."""
+    if not sutta_ids:
+        return {}
+    marks = ", ".join(["%s"] * len(sutta_ids))
+    cur.execute(
+        f"""
+        SELECT sec.sutta_id, sec.title_pali, sec.title_english,
+               seg.segment_id, seg.text_pali, seg.text_english
+        FROM section sec
+        LEFT JOIN segment seg
+               ON seg.section_id = sec.id AND seg.segment_id LIKE %s
+        WHERE sec.sutta_id IN ({marks})
+        ORDER BY seg.id
+        """,
+        ("%:0.%", *sorted(sutta_ids)),
+    )
+    by_sutta: dict[str, list] = {}
+    for row in cur.fetchall():
+        by_sutta.setdefault(row[0], []).append(row)
+    titles = {}
+    for sutta_id, rows in by_sutta.items():
+        heading = last_heading([r for r in rows if r[3]], lambda r: r[3])
+        titles[sutta_id] = {
+            "pali": rows[0][1] or (clean_title(heading[4]) if heading else None),
+            "english": rows[0][2] or (clean_title(heading[5]) if heading else None),
+        }
+    return titles
+
+
+@mcp.tool(
+    annotations={
+        "title": "Get Parallels",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+    output_schema=OUTPUT_SCHEMAS["get_parallels"],
+)
+def get_parallels(sutta_id: str, limit: int = 20, offset: int = 0) -> dict[str, Any]:
+    """List the known parallels of a sutta: other versions of the same text in
+    the Pāli canon and in Chinese, Sanskrit, Tibetan and Gāndhārī collections,
+    plus texts that quote or retell it.
+
+    The data is SuttaCentral's parallels table, compiled by scholars. It is a
+    list of identifications, not a text comparison made by this server.
+
+    Args:
+        sutta_id: e.g. "mn10", "sn56.11", a single verse such as "dhp1", a
+            Vinaya rule such as "pli-tv-bu-vb-pc1", or an id from another
+            collection such as "ma98" (Madhyamāgama 98).
+        limit: rows per list, 1-100 (default 20).
+        offset: rows to skip in each list, from `page.next_offset`.
+
+    Returns:
+        - in_corpus: parallels whose text this server holds, closest first.
+          `sutta_id` (and `segment_id` for a passage) can be passed to
+          get_sutta. Each has a title and a cross_reference link.
+        - elsewhere: parallels whose text this server does not hold, with the
+          `collection` and its original `language`. Only the id is known here.
+        - relation, seen from the requested sutta:
+          "full" (a version of the same text), "resembling" (similar, or the
+          same in part), "quoted_in" / "quotes", "retold_in" / "retells".
+        - whole_text: false when the relation covers a passage on either side,
+          not the whole text. `this_id` / `this_segment_id` then point to the
+          passage in the requested sutta, and `segment_id` to the other one.
+        - total_in_corpus, total_elsewhere, elsewhere_by_language: full counts,
+          whatever the page size.
+        Both lists are empty when SuttaCentral lists no parallel, which does
+        not show that none exists.
+    """
+    uid = sutta_id.strip().lower() if isinstance(sutta_id, str) else ""
+    limit = max(1, min(int(limit), 100))
+    offset = max(0, int(offset))
+    inside, outside = sutta_parallels.find(uid)
+    if not inside and not outside:
+        # id จากชุดอื่นเช่น "t211" ไม่ผ่านรูปแบบของเรา จึงตรวจเฉพาะเมื่อไม่เจอ
+        try:
+            _validate_sutta_id(uid)
+        except ValidationError as e:
+            return {"error": str(e)}
+
+    page_in = inside[offset : offset + limit]
+    page_out = outside[offset : offset + limit]
+    backend = get_backend()
+    conn = backend.connect()
+    cur = None
+    try:
+        cur = backend.cursor(conn)
+        titles = _sutta_titles(cur, {uid, *(r["sutta_id"] for r in page_in)})
+    except Exception as e:
+        return {"error": f"Error: {str(e)}"}
+    finally:
+        if cur is not None:
+            cur.close()
+        backend.release(conn)
+
+    if uid not in titles and not sutta_parallels.known(uid):
+        return {"error": f"Sutta not found: {uid}"}
+
+    more = offset + limit < max(len(inside), len(outside))
+    result: dict[str, Any] = {
+        "sutta_id": uid,
+        "title": titles.get(uid),
+        "total_in_corpus": len(inside),
+        "total_elsewhere": len(outside),
+        "elsewhere_by_language": dict(
+            Counter(r["language"] or "unspecified" for r in outside).most_common()
+        ),
+        "in_corpus": [
+            {
+                **r,
+                "title": titles.get(r["sutta_id"]),
+                "cross_reference": _cross_reference_urls(
+                    r["sutta_id"], r.get("segment_id")
+                ),
+            }
+            for r in page_in
+        ],
+        "elsewhere": page_out,
+        "page": {
+            "offset": offset,
+            "limit": limit,
+            "next_offset": offset + limit if more else None,
+        },
+        "source": "SuttaCentral sc-data, parallels.json, "
+        + sutta_parallels.source()["sc-data"]["date"],
+    }
+    if uid in titles:
+        result["cross_reference"] = _cross_reference_urls(uid)
+    if not inside and not outside:
+        result["message"] = (
+            "SuttaCentral lists no parallels for this text. That is not evidence "
+            "that none exist."
+        )
+    return result
+
+
+# =============================================================================
 # MCP Tools — Translation Edition
 # =============================================================================
 
@@ -3360,6 +3509,14 @@ if mcp_app_enabled():
         mcp, get_sutta=get_sutta, reader_base=TRIPITAKA_READER_BASE
     )
     print(f"🖼️  MCP App UI enabled — registered: {_ui_registered}")
+
+
+# =============================================================================
+# Skills over MCP (SEP-2640) — skills/ → skill:// resources + skills/list, skills/get
+# =============================================================================
+from mcp_skills import register_skills  # noqa: E402
+
+register_skills(mcp)
 
 
 # =============================================================================
