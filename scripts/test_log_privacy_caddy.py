@@ -110,8 +110,9 @@ def main() -> None:
     live, dead, port = upstream.server_port, free_port(), free_port()
     # mcp-server (sse) กับ mcp-server-http ใช้พอร์ตปลายทางเดียวกัน reader ก็ใช้ได้
     conf = re.sub(r"(reverse_proxy [a-z-]+):\d+", rf"\1:{live}", CADDYFILE.read_text())
-    # /topics ไม่ผ่าน proxy จึงใช้ host แยกสำหรับปลายทางที่ล่ม
-    conf += f"\ndown.localhost {{\n    reverse_proxy reader:{dead}\n}}\n"
+    # ปลายทางที่ล่มอยู่ที่ loopback ของ container: log แสดงที่อยู่ปลายทางตามปกติ และบน
+    # Linux ที่อยู่ของเครื่องนี้คือที่อยู่ผู้เรียกด้วย จึงต้องไม่ใช้ร่วมกัน
+    conf += f"\ndown.localhost {{\n    reverse_proxy 127.0.0.1:{dead}\n}}\n"
 
     name = f"caddy-log-privacy-{os.getpid()}"
     with tempfile.TemporaryDirectory(dir=os.getenv("RUNNER_TEMP")) as tmp:
