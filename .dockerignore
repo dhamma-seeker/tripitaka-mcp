@@ -75,3 +75,6 @@ docker-compose*.yml
 # --- Logs ---
 *.log
 logs/
+
+# โค้ดทดลอง ไม่ใช้บน prod
+experiments/
