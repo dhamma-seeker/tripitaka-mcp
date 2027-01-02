@@ -89,6 +89,15 @@ async def main(url: str) -> int:
         rows = (await parallels(sutta_id="mn10", limit=100))["in_corpus"]
         check("every row in the corpus has a title", all(r["title"]["pali"] for r in rows), rows)
 
+        check(
+            "rows carry links only",
+            all(
+                r["cross_reference"]["tripitaka_mcp_reader"].keys() <= {"url", "segment_url"}
+                for r in rows
+            ),
+            rows[0],
+        )
+
         # แบ่งหน้าแล้วต้องได้ครบ ไม่ซ้ำ ไม่หาย
         full = await parallels(sutta_id="sn56.11", limit=100)
         seen: dict[str, list] = {"in_corpus": [], "elsewhere": []}

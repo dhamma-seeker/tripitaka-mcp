@@ -1,11 +1,14 @@
 """สร้าง sutta_parallels/data.json.gz จากข้อมูล parallels ของ SuttaCentral.
 
 ใช้ (ต้องมีฐาน SQLite ที่ `tripitaka-mcp init` โหลดมา):
-    git clone --depth 1 --filter=blob:none --sparse https://github.com/suttacentral/sc-data.git /tmp/sc-data
+    git clone --filter=blob:none --sparse https://github.com/suttacentral/sc-data.git /tmp/sc-data
     git -C /tmp/sc-data sparse-checkout set relationship misc
     git clone --depth 1 --filter=blob:none --sparse -b published https://github.com/suttacentral/bilara-data.git /tmp/bilara
     git -C /tmp/bilara sparse-checkout set reference/pli/ms/sutta/kn/{snp,thag,thig}
     .venv/bin/python scripts/build_parallels.py /tmp/sc-data /tmp/bilara
+
+sc-data ต้องมีประวัติ commit ย้อนไปถึงครั้งที่ parallels.json แก้ล่าสุด (ห้าม --depth 1)
+เพราะ get_parallels แสดงวันนั้นเป็นวันที่ของข้อมูล.
 
 จับคู่ id ของ SuttaCentral กับ sutta_id/segment_id ในคลังของเราไว้ตั้งแต่ตอน build
 runtime จึงไม่ต้องเดา และไฟล์ที่ได้ใช้ร่วมกันทั้ง Postgres กับ SQLite.
@@ -52,11 +55,21 @@ _RANGE = re.compile(r"^(.*?)(\d+)(?:-(\d+))?$")
 _RULE_IN_PM = re.compile(r"^(pli-tv-b[ui]-pm)-[a-z]+\d")
 
 
-def git_head(repo: Path) -> dict[str, str]:
-    out = subprocess.check_output(
-        ["git", "-C", str(repo), "log", "-1", "--format=%H %cs"], text=True
-    )
-    commit, date = out.split()
+PARALLELS = "relationship/parallels.json"
+
+
+def last_commit(repo: Path, path: str = ".") -> dict[str, str]:
+    """commit ล่าสุดที่แก้ path (ค่าเริ่มต้นคือทั้ง repo)."""
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+    commit, date = git("log", "-1", "--format=%H %cs", "--", path).split()
+    if path != ".":
+        # ใน shallow clone commit แรกสุดดูเหมือนแก้ทุกไฟล์ วันที่ที่ได้จะผิด
+        shallow = repo / git("rev-parse", "--git-path", "shallow")
+        if shallow.exists() and commit in shallow.read_text().split():
+            raise SystemExit(f"{repo} is too shallow to date {path}: fetch more history")
     return {"commit": commit, "date": date}
 
 
@@ -181,7 +194,7 @@ def main(sc_data: Path, bilara: Path) -> None:
     )
     groups, resolved, external = [], {}, {}
     unlocated = Counter()
-    for entry in json.loads((sc_data / "relationship" / "parallels.json").read_text()):
+    for entry in json.loads((sc_data / PARALLELS).read_text()):
         for kind, refs in entry.items():
             if kind not in KINDS:
                 raise SystemExit(f"unknown relationship kind {kind!r}: format changed")
@@ -202,8 +215,8 @@ def main(sc_data: Path, bilara: Path) -> None:
     names = {c[0]: [c[1], c[2]] for c in external.values() if c}
     data = {
         "source": {
-            "sc-data": git_head(sc_data),
-            "bilara-data": git_head(bilara),
+            "sc-data": last_commit(sc_data, PARALLELS),
+            "bilara-data": last_commit(bilara),
         },
         "groups": groups,
         "resolved": resolved,
