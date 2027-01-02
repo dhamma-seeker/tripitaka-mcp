@@ -93,7 +93,7 @@ Once connected, try asking Claude things like:
 
 Claude will pick the right tool, fetch the canonical Pāli, and surface a clickable link to the project's bilingual reader for verification.
 
-The hosted server is a small free service offered for personal study, research, and dhamma practice. Keep your request rate reasonable; the server answers 429 above 150 requests in 10 seconds or 600 in a minute from one address. Read [NOTICE.md](./NOTICE.md) before redistributing it or using it commercially.
+The hosted server is a small free service offered for personal study, research, and dhamma practice. Keep your request rate reasonable; above about 50 requests in 10 seconds from one IP address, you get a 429 and have to wait about 10 seconds. Read [NOTICE.md](./NOTICE.md) before redistributing it or using it commercially.
 
 ### 💻 Run it fully offline (`pipx`, local SQLite, no server)
 
@@ -162,7 +162,7 @@ Both serve the same ~444K-segment canon. The differences:
 | Updates | automatic | `pipx upgrade tripitaka-mcp` for code; re-run `init` for data |
 | Privacy | queries reach the hosted server, which records no IP addresses and keeps a query only if it causes a database error ([Privacy Policy](https://tripitaka-mcp.com/privacy/)) | queries never reach us |
 | Internet | required | not needed after `init` |
-| Rate limit | 150 requests per 10 seconds and 600 per minute, per IP address | none |
+| Rate limit | about 50 requests per 10 seconds, per IP address | none |
 | Setup | zero / one-click | Python 3.10+, pipx, one-time ~120 MB download |
 
 `search_semantic`, `search_hybrid`, and the trigram keyword index need PostgreSQL, pgvector, and a ~1 GB embedding model, which is more than a lightweight local install should carry, so they stay hosted-only. In local mode those two tools are never registered: a connected client sees only the 12 it can actually call.

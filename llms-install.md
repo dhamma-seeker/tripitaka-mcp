@@ -152,7 +152,7 @@ Full self-host details: [README.md](./README.md) and [DEPLOYMENT.md](./DEPLOYMEN
 | Connection errors after restart | `env.PATH` missing node bin dir | Add `<NODE_BIN_DIR>` as the first PATH entry |
 | Hangs > 30s on first connect | `npx` is downloading `mcp-remote` | Wait one minute, then check |
 | `tool not found` errors | Restarted only the window, not the client | `⌘Q` (or tray → Quit) then reopen |
-| All requests return 429 | Hit rate limit (150 requests per 10 seconds, 600 per minute, per IP) | Pace queries; the limit is per-client-IP |
+| All requests return 429 | Hit rate limit (about 50 requests per 10 seconds, per IP) | Wait 10 seconds, then pace queries |
 
 ## License & ethos
 
