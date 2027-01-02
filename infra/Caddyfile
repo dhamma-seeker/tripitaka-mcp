@@ -12,10 +12,27 @@
     # ปิด admin API ออกจาก network — เปิดเฉพาะ localhost ภายใน container
     admin off
 
-    # เก็บ log แบบ structured JSON
+    # เก็บ log แบบ structured JSON โดยไม่มีข้อมูลของผู้เรียก
+    # Caddy แนบ request ทั้งก้อน (IP, header, query string) มากับคำเตือนและ error
+    # หน้า /privacy/ สัญญาว่าเราไม่บันทึก IP จึงตัดออกก่อนเขียน เหลือเวลา method
+    # path และสาเหตุไว้หาปัญหา ตรวจด้วย scripts/test_log_privacy_caddy.py
     log {
         output stdout
-        format json
+        format filter {
+            wrap json
+            fields {
+                request>remote_ip delete
+                request>remote_port delete
+                request>client_ip delete
+                request>headers delete
+                request>uri regexp \?.* ""
+                # ระดับบนสุด: rate_limit และ ACME challenge
+                remote_ip delete
+                remote delete
+                # "write tcp 172.18.0.5:443->203.0.113.7:5123: broken pipe"
+                error regexp ->\S+ "->[removed]"
+            }
+        }
         level INFO
     }
 
@@ -216,7 +233,6 @@ www.{$TRIPITAKA_APEX_DOMAIN:localhost} {
     # zone "sse_per_ip_slow": 60 requests / 1 นาที / ip → prevent sustained hammering
     # ถ้าเกิน → HTTP 429
     rate_limit {
-        distributed
         zone sse_per_ip {
             key {client_ip}
             events 10

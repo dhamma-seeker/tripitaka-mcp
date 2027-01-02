@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy Policy — Tripitaka MCP</title>
-<meta name="description" content="Privacy policy for Tripitaka MCP — what we collect (almost nothing), what we don't (everything else). Offered as Dhamma Dāna.">
+<meta name="description" content="Tripitaka MCP does not record your IP address, and keeps a search only if it causes a database error. No accounts, cookies, analytics or ads.">
 <link rel="canonical" href="https://tripitaka-mcp.com/privacy/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -41,44 +41,37 @@ li { margin: 0.35rem 0; }
 <p class="subtitle">For the hosted Tripitaka MCP server at <code>mcp.tripitaka-mcp.com</code> and the apex site at <code>tripitaka-mcp.com</code>.</p>
 
 <div class="tldr">
-<strong>TL;DR.</strong> No accounts. No cookies. No analytics. No tracking. No personal data is stored beyond short-lived, size-capped server logs. Queries are not persisted. This is a Dhamma Dāna service — there is no business interest in your data.
+<strong>In short.</strong> Our server does not record your IP address, and it keeps a search only if it causes a database error. There are no accounts, cookies, analytics or ads. If you want your searches to reach no server of ours at all, <a href="/install/">run Tripitaka MCP on your own computer</a>.
 </div>
 
-<h2>What we do not collect</h2>
+<h2>What our logs contain</h2>
+<p>Each request leaves one line with the time, the method, the page or endpoint address, and the status code. We remove the IP address, the request headers and anything after the <code>?</code> in the address before the line is written. We use these lines to find faults and to count total traffic.</p>
+<p>One exception: when a database query fails, the database logs that query so we can fix the fault, and it can include the words searched for. Nothing in that entry says who sent it.</p>
+<p>Logs are capped at about 30 MB per component and the oldest lines are overwritten first. How long that takes depends on traffic. We do not share or sell them.</p>
+
+<h2>How we use your IP address</h2>
+<p>Your IP address reaches our server because replies have to be sent somewhere. The embeddable dictionary widget (<code>/read/embed/</code>) also uses it to limit very rapid requests. That count is held in memory for about a minute and is never written to disk.</p>
+
+<h2>Others who handle your requests</h2>
 <ul>
-<li><strong>User accounts</strong> — there are none. No sign-up, no login, no email required to use the service.</li>
-<li><strong>Cookies</strong> — the site sets no cookies. The MCP endpoint sets no cookies.</li>
-<li><strong>Analytics</strong> — no Google Analytics, no Plausible, no Fathom, no Posthog, no event tracking of any kind. Server access logs are kept short-term for operational debugging only and never linked to identity.</li>
-<li><strong>Query content</strong> — the actual text of the suttas you search for, the tools you call, or the responses you receive are not retained on our servers beyond the duration of the request itself. Standard process-level logs do not include request bodies.</li>
-<li><strong>Personal information</strong> — we do not request, store, or process names, email addresses, payment information, location, or any other personally identifying data. The MCP protocol's design and our tool set do not require it.</li>
+<li>Cloudflare sits in front of both sites. It decrypts and forwards traffic and blocks attacks, so it sees your IP address and your requests, and handles them under <a href="https://www.cloudflare.com/privacypolicy/">its own privacy policy</a>.</li>
+<li>Your AI app, such as Claude or ChatGPT, sees your conversation, including what it looks up here. Its own policy applies, also when you run Tripitaka MCP on your own computer.</li>
+<li>Results and pages link to other sites, such as dictionary sources. Nothing is sent to them unless you follow a link.</li>
 </ul>
 
-<h2>What we do collect (and why)</h2>
-<ul>
-<li><strong>IP address, transiently.</strong> Your IP address reaches Cloudflare and our servers because that is how HTTP works. The embeddable reader widget (<code>/read/embed/</code>) applies a per-IP rate limit to keep the service available for everyone; its counters live in memory at the proxy (Caddy), expire with the rate-limit window, and are not written to disk or built into a profile. The MCP endpoint itself has no per-IP limit at our proxy today; Cloudflare's own abuse protection may still throttle bursts.</li>
-<li><strong>Standard HTTP access logs — short-term, operational only.</strong> The application containers write operational log lines, which can include a client address, timestamp, method, path and status code. The Caddy proxy keeps no per-request access log. Logs are capped by size (at most about 30 MB per container, in three rotating files), so older lines are overwritten automatically, usually within days. They are never aggregated, shared, sold, or used to build profiles.</li>
-</ul>
+<h2>Running it on your own computer</h2>
+<p>The <a href="/install/">local version</a> searches a copy of the canon stored on your computer and sends nothing to us. It needs the internet only to install and update. With an AI model that also runs on your computer, the whole conversation stays there. The <a href="https://github.com/dhamma-seeker/tripitaka-mcp">source code</a> is open, so you can check this.</p>
 
-<h2>Third parties</h2>
-<ul>
-<li><strong>Cloudflare</strong> sits in front of the apex and MCP server for TLS termination and basic DDoS protection. Cloudflare may process your IP and request metadata under its own privacy policy as part of providing this service. We do not enable any Cloudflare analytics, tracking, or device-fingerprinting features.</li>
-<li><strong>watnyanaves.net</strong> — dictionary lookups return a source-attribution URL to this external site. We do not load resources from it in your name; following the link is your own browser request, governed by that site's own privacy policy.</li>
-<li><strong>No third-party generative AI, no third-party data ingestion, no third-party advertising networks.</strong> The server reads only from its own Postgres database (the Pāli canon and the Payutto dictionary, both bundled with the deployment) and emits canonical reference URLs as text in responses.</li>
-</ul>
+<h2>Stored in your browser</h2>
+<p>The reader remembers that you closed its tip, using your browser's local storage. That note stays in your browser.</p>
 
-<h2>Your rights</h2>
-<p>Because we hold no identifiable record of any user — no account, no profile, no cookie, no persistent identifier — there is no personal data we can retrieve, export, or delete on request. If you believe an interaction has produced data that should be deleted, contact us as described below and we will investigate the relevant log window.</p>
+<h2>Your data</h2>
+<p>We hold nothing that identifies you, so we have no personal record to show you, export or delete. This applies to children as well.</p>
 
-<h2>Children</h2>
-<p>The service is not directed at children under 13 and we do not knowingly collect data from anyone. Given that we collect almost nothing from any user, this is a low-risk surface in practice.</p>
+<h2>Changes and contact</h2>
+<p>We publish changes to this policy on this page and update the date below. The <a href="https://github.com/dhamma-seeker/tripitaka-mcp/commits/main/site/privacy/index.html">full history</a> is public. For questions, <a href="https://github.com/dhamma-seeker/tripitaka-mcp/issues">open an issue on GitHub</a>. Issues are public, so leave out anything private.</p>
 
-<h2>Changes to this policy</h2>
-<p>If this policy changes materially, the updated version will be published at this URL and the "Last updated" date below will change. Users who want a stable archived view can use the Internet Archive Wayback Machine. We will not retroactively use data we never collected.</p>
-
-<h2>Contact</h2>
-<p>For privacy questions, open a public issue at <a href="https://github.com/dhamma-seeker/tripitaka-mcp/issues">github.com/dhamma-seeker/tripitaka-mcp/issues</a> or email the maintainer through their GitHub profile. The project is <strong>offered as Dhamma Dāna</strong> — non-commercial, no business behind it, no marketing team.</p>
-
-<p class="last-updated">Last updated: 20 December 2026</p>
+<p class="last-updated">Last updated: 2 January 2027</p>
 
 <p class="legal-links"><a href="/">Home</a><span class="sep">·</span><a href="/terms/">Terms of Service</a><span class="sep">·</span><a href="https://github.com/dhamma-seeker/tripitaka-mcp">GitHub</a></p>
 

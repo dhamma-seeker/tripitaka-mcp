@@ -38,6 +38,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from log_privacy import strip_client_details
 from reader.featured import FEATURED_SUTTAS
 from reader.queries import (
     check_words_have_entries,
@@ -55,6 +56,8 @@ from reader.queries import (
     tokenize_pali,
 )
 from reader.sutta_id_decoder import decode_sutta_id
+
+strip_client_details()
 
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))

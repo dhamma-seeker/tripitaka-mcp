@@ -155,17 +155,17 @@ Both serve the same ~444K-segment canon. The differences:
 
 | | Hosted (`mcp.tripitaka-mcp.com`) | Local (`pipx`) |
 |---|---|---|
-| Tools | all 14 | 11, or 12 with `TRIPITAKA_MCP_APP=1`; no `search_semantic` or `search_hybrid` |
+| Tools | all 15 | 12, or 13 with `TRIPITAKA_MCP_APP=1`; no `search_semantic` or `search_hybrid` |
 | Concept / semantic search | ✅ vector search (pgvector) | ❌ use `search_by_keyword` instead |
 | Keyword search | PostgreSQL trigram: fuzzy, typo tolerant, similarity ranked | SQLite FTS5: whole-word / token match, so **results and ranking can differ** from hosted |
 | Canon data | always current | a snapshot from when you ran `init`; re-run `tripitaka-mcp init` to refresh |
 | Updates | automatic | `pipx upgrade tripitaka-mcp` for code; re-run `init` for data |
-| Privacy | queries reach the hosted server (nothing logged, see the [Privacy Policy](https://tripitaka-mcp.com/privacy/)) | nothing leaves your machine |
+| Privacy | queries reach the hosted server, which records no IP addresses and keeps a query only if it causes a database error ([Privacy Policy](https://tripitaka-mcp.com/privacy/)) | queries never reach us |
 | Internet | required | not needed after `init` |
 | Rate limit | bursts may be throttled at the edge | none |
 | Setup | zero / one-click | Python 3.10+, pipx, one-time ~120 MB download |
 
-`search_semantic`, `search_hybrid`, and the trigram keyword index need PostgreSQL, pgvector, and a ~1 GB embedding model, which is more than a lightweight local install should carry, so they stay hosted-only. In local mode those two tools are never registered: a connected client sees only the 11 it can actually call.
+`search_semantic`, `search_hybrid`, and the trigram keyword index need PostgreSQL, pgvector, and a ~1 GB embedding model, which is more than a lightweight local install should carry, so they stay hosted-only. In local mode those two tools are never registered: a connected client sees only the 12 it can actually call.
 
 Because the local server is a standard stdio MCP server, it also gives you a fully offline AI stack. Pair it with a local model such as Ollama and any MCP-capable chat UI, and nothing leaves your machine.
 

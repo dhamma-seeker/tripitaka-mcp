@@ -56,7 +56,7 @@ Install = "https://tripitaka-mcp.com/install/"
 # pipx แยก venv ให้ → top-level module ไม่ชนกับอะไร.
 [tool.setuptools]
 py-modules = [
-    "main", "cli", "mcp_app", "mcp_app_viewer_html", "mcp_skills",
+    "main", "cli", "log_privacy", "mcp_app", "mcp_app_viewer_html", "mcp_skills",
     "output_schemas", "sutta_definitions", "sutta_strata", "sutta_titles",
     "sutta_verify",
 ]
