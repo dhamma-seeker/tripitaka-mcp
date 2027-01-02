@@ -87,29 +87,29 @@ All checks should pass:
 - ✓ /health → ok
 - ✓ security headers (HSTS, X-Content-Type-Options, etc.)
 - ✓ Server header hidden
-- ⚠ rate limit: declared in the Caddyfile, but inert as written (see **Rate limit** below)
+- ✓ /mcp and /sse are rate limited (see **Rate limit** below)
 - ✓ /mcp → POST endpoint (Streamable HTTP, MCP spec 2025-03-26)
 - ✓ /sse → text/event-stream (legacy transport)
 
 ### Rate limit
 
-The MCP site block declares `rate_limit` with two zones, 10 requests per 10
-seconds and 60 per minute per IP. It never runs.
+Every path that reaches an MCP server shares one limit per caller: 150 requests
+in 10 seconds and 600 in a minute. Over that, Caddy answers 429 with
+`Retry-After`. The numbers are in the `(mcp_rate_limit)` snippet at the top of
+`infra/Caddyfile`, and `scripts/test_log_privacy_caddy.py` checks them.
 
-Caddy sorts a bare `rate_limit` after every `handle` in the same site, and a
-`handle` that matches is terminal, so the request is answered and the limiter is
-never reached. `order rate_limit before reverse_proxy` does not rescue it either,
-because the `reverse_proxy` it names sits inside a `handle` rather than at the top
-level. Reading the adapted JSON shows the limiter as the last route in the list.
+They are high on purpose. Hosted connectors such as Claude and ChatGPT call from
+the provider's servers, so many users can share one address, and one tool call
+can take several requests. The limit stops a runaway client. It does not ration
+normal use.
 
-To make it take effect, move the `rate_limit` block inside the `handle` that
-serves the path you want to protect, next to the proxy it guards. The apex site
-already does this for the embed path and can be copied.
+Callers are told apart by `CF-Connecting-IP`, with an IPv6 /64 counted as one.
+Counts stay in memory. Without Cloudflare in front there is no such header, so
+all callers share a single count. If you self-host that way, change `key` to
+`{client_ip}`.
 
-Pick the numbers from traffic you have measured rather than from this file. A
-limit set too low blocks the clients you meant to serve, and MCP clients open a
-stream and then send several calls on it, so a per-IP count behaves differently
-from an ordinary web request count.
+Keep `rate_limit` inside a `handle`, next to the proxy it guards. At site level
+Caddy sorts it after every `handle`, and it never runs.
 
 ### 5. Test real MCP tools
 

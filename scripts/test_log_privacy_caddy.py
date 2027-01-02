@@ -1,4 +1,5 @@
-"""ตรวจว่า log ของ Caddy ไม่มี IP, header และคำค้นของผู้ใช้ ตามที่หน้า /privacy/ สัญญาไว้.
+"""ตรวจ infra/Caddyfile: rate limit ทำงานจริง และ log ไม่มี IP, header และคำค้นของผู้ใช้
+ตามที่หน้า /privacy/ สัญญาไว้.
 
 เปิด Caddy จริงกับ infra/Caddyfile (เปลี่ยนเฉพาะพอร์ตปลายทาง) แล้วทำให้เกิดทุกกรณี
 ที่ Caddy เขียน log พร้อมข้อมูลคำขอ: ผู้ใช้ตัดการเชื่อมต่อ, ปลายทางล่ม, เกิน rate limit.
@@ -62,6 +63,13 @@ class Upstream(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b"ok")
 
+    def do_POST(self) -> None:  # noqa: N802
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self.send_response(200)
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"ok")
+
     def log_message(self, *args: object) -> None:
         pass
 
@@ -101,6 +109,42 @@ def request(port: int, site: str, path: str, ip: str = IP, abort: bool = False) 
         return response.status
     finally:
         conn.close()
+
+
+def burst(port: int, path: str, ips: list[str], method: str = "POST") -> list[tuple[int, dict[str, str]]]:
+    """ส่งคำขอต่อกันบนการเชื่อมต่อเดียว คืน (status, headers) ของแต่ละคำขอ."""
+    conn, out = TLS(MCP_HOST, port), []
+    for ip in ips:
+        conn.request(method, path, body=b"{}", headers={
+            "Host": MCP_HOST, "CF-Connecting-IP": ip, "User-Agent": AGENT,
+            "Origin": "https://dhamma-seeker.github.io",
+        })
+        response = conn.getresponse()
+        response.read()
+        out.append((response.status, {k.lower(): v for k, v in response.getheaders()}))
+    conn.close()
+    return out
+
+
+def check_mcp_limit(port: int) -> None:
+    """150 ครั้งใน 10 วินาทีต่อผู้เรียก นับรวมทุก path ที่ไปถึง MCP server."""
+    a, b = "203.0.113.10", "203.0.113.11"
+    answers = burst(port, f"/mcp?q={TERM}", [a] * 160)
+    codes = [c for c, _ in answers]
+    check("mcp: 150 requests pass, then 429", codes == [200] * 150 + [429] * 10,
+          {c: codes.count(c) for c in set(codes)})
+    headers = answers[-1][1]
+    check("mcp: 429 has Retry-After", headers.get("retry-after", "").isdigit(), headers)
+    check("mcp: a browser app can read the 429", "access-control-allow-origin" in headers, headers)
+    for path in ("/messages/", "/other"):
+        code = burst(port, path, [a])[0][0]
+        check(f"mcp: {path} counts towards the same limit", code == 429, code)
+    check("mcp: preflight is not limited", burst(port, "/mcp", [a], "OPTIONS")[0][0] == 204)
+    check("mcp: another caller is not affected", burst(port, "/mcp", [b])[0][0] == 200)
+    # ผู้ใช้ IPv6 หนึ่งรายได้ทั้ง /64 จึงต้องนับทั้ง /64 เป็นคนเดียว
+    codes = [c for c, _ in burst(port, "/mcp", [f"2001:db8:1:1::{i:x}" for i in range(160)])]
+    check("mcp: an IPv6 /64 counts as one caller", codes.count(429) == 10, codes.count(429))
+    check("mcp: another /64 is not affected", burst(port, "/mcp", ["2001:db8:1:2::1"])[0][0] == 200)
 
 
 def main() -> None:
@@ -144,6 +188,7 @@ def main() -> None:
                     request(port, MCP_HOST, f"{path}?q={TERM}", ip, abort=True)
             codes = [request(port, SITE_HOST, f"/read/embed/define?term={TERM}") for _ in range(25)]
             check("embed rate limit still answers 429", 429 in codes, codes)
+            check_mcp_limit(port)
             down = request(port, "down.localhost", f"/read/search?q={TERM}")
             check("dead upstream answers 502", down == 502, down)
             time.sleep(1.5)
@@ -164,7 +209,7 @@ def main() -> None:
 
     peers.discard("")
     check("upstream saw the caller's address", bool(peers), peers)
-    secrets = {"IPv4": IP, "IPv6": IP6, "search text": TERM, "user agent": AGENT,
+    secrets = {"IPv4": "203.0.113.", "IPv6": "2001:db8", "search text": TERM, "user agent": AGENT,
                "session id": "qzprivacysession", "country": '"QZ"'}
     secrets |= {f"peer address {i}": p for i, p in enumerate(sorted(peers))}
     for label, secret in secrets.items():

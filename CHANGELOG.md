@@ -25,6 +25,9 @@ All notable changes to Tripitaka MCP are documented here. Format loosely follows
   for readers who ask for reduced transparency or more contrast.
 
 ### Added
+- The MCP endpoints now have a working rate limit: 150 requests per 10 seconds and
+  600 per minute for each caller, counted in memory. The old limit was declared
+  but never ran.
 - `get_parallels` lists the known parallels of a sutta: other versions in the Pāli
   canon and in Chinese, Sanskrit, Tibetan and Gāndhārī collections, and texts that
   quote or retell it. It says whether the whole text corresponds or only a passage,

@@ -41,6 +41,34 @@
 }
 
 # =============================================================================
+# Rate limit ของ MCP — import ไว้ข้าง reverse_proxy ใน handle ทุกอันที่ไปถึง server
+# =============================================================================
+# ต้องอยู่ข้างใน handle: ที่ระดับ site มันไม่ทำงาน (เหตุผลอยู่ที่ @embed_path)
+#
+# นับตาม CF-Connecting-IP ในหน่วยความจำ ไม่เขียนลงดิสก์หรือ log (/privacy/ สัญญาไว้)
+# คำขอที่ไม่ผ่าน Cloudflare ไม่มี header นี้ จึงนับรวมกันเป็นถังเดียว
+#
+# เพดานตั้งสูงโดยตั้งใจ: connector ของ Claude และ ChatGPT เรียกจากเครื่องของผู้ให้
+# บริการ ผู้ใช้หลายคนจึงใช้ IP เดียวกัน และการถามหนึ่งครั้งอาจเป็นหลาย request
+# มีไว้กันโปรแกรมที่ยิงไม่หยุด ไม่ได้มีไว้จำกัดคนใช้ปกติ
+(mcp_rate_limit) {
+    rate_limit {
+        zone mcp_burst {
+            key {http.request.header.CF-Connecting-IP}
+            ipv6_prefix 64
+            events 150
+            window 10s
+        }
+        zone mcp_sustained {
+            key {http.request.header.CF-Connecting-IP}
+            ipv6_prefix 64
+            events 600
+            window 1m
+        }
+    }
+}
+
+# =============================================================================
 # Apex domain — static landing page (no MCP, no rate limit needed)
 # =============================================================================
 # Serve a simple HTML page describing the project. ผู้ใช้ส่วนใหญ่จะเข้ามา
@@ -228,23 +256,6 @@ www.{$TRIPITAKA_APEX_DOMAIN:localhost} {
         -Server
     }
 
-    # --- rate limit (เน้น per-IP เพราะเป็น free public service) ---------------
-    # zone "sse_per_ip": 10 requests / 10 วินาที / ip → burst-friendly
-    # zone "sse_per_ip_slow": 60 requests / 1 นาที / ip → prevent sustained hammering
-    # ถ้าเกิน → HTTP 429
-    rate_limit {
-        zone sse_per_ip {
-            key {client_ip}
-            events 10
-            window 10s
-        }
-        zone sse_per_ip_slow {
-            key {client_ip}
-            events 60
-            window 1m
-        }
-    }
-
     # --- healthcheck (เปิดไม่ rate limit) -----------------------------------
     @health path /health /healthz
     handle @health {
@@ -295,6 +306,7 @@ www.{$TRIPITAKA_APEX_DOMAIN:localhost} {
     # คงไว้เพื่อ backward compat กับ clients เก่า ลบเมื่อ migrate ครบ
     @sse path /sse /messages /messages/*
     handle @sse {
+        import mcp_rate_limit
         reverse_proxy mcp-server:8080 {
             # SSE ต้อง flush ทันที + keep connection นาน
             flush_interval -1
@@ -346,6 +358,7 @@ www.{$TRIPITAKA_APEX_DOMAIN:localhost} {
         }
 
         handle {
+            import mcp_rate_limit
             reverse_proxy mcp-server-http:8080 {
                 flush_interval -1
                 transport http {
@@ -360,6 +373,7 @@ www.{$TRIPITAKA_APEX_DOMAIN:localhost} {
 
     # --- fallback: unmatched paths → canonical (Streamable HTTP) ------------
     handle {
+        import mcp_rate_limit
         reverse_proxy mcp-server-http:8080 {
             flush_interval -1
             transport http {
