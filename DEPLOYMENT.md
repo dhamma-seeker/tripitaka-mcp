@@ -93,12 +93,19 @@ All checks should pass:
 
 ### Rate limit
 
-Every path that reaches an MCP server shares one limit per caller: 150 requests
-in 10 seconds and 600 in a minute. Over that, Caddy answers 429 with
-`Retry-After`. The numbers are in the `(mcp_rate_limit)` snippet at the top of
+The hosted server has two limits, and callers meet Cloudflare's first. It
+refuses an address after about 50 requests in 10 seconds (measured on 2 January
+2027), counted across the website, the reader and the MCP server together. Its
+429 says `error code: 1015` and has no CORS headers, so a browser app cannot
+read it.
+
+Caddy has its own limit behind that, for a Cloudflare rule that is off or set
+higher, and for anyone self-hosting without one. Every path that reaches an MCP
+server shares it: 150 requests in 10 seconds and 600 in a minute per caller. Over
+that, Caddy answers 429 with `Retry-After`. The numbers are in the `(mcp_rate_limit)` snippet at the top of
 `infra/Caddyfile`, and `scripts/test_log_privacy_caddy.py` checks them.
 
-They are high on purpose. Hosted connectors such as Claude and ChatGPT call from
+Caddy's numbers are high on purpose. Hosted connectors such as Claude and ChatGPT call from
 the provider's servers, so many users can share one address, and one tool call
 can take several requests. The limit stops a runaway client. It does not ration
 normal use.
@@ -158,7 +165,7 @@ Restart Claude and try:
 
 DNS → Proxied (orange cloud):
 
-- **Security → WAF → Rate limiting rules**: add rule `50 req / 10min / IP → Challenge`
+- **Security → WAF → Rate limiting rules**: add rule `50 requests / 10 seconds / IP → Block`. MCP clients cannot answer a challenge
 - **Security → Bots → Bot Fight Mode**: On
 - **Security → Settings → Security Level**: Medium
 - **Speed → Optimization → Caching**: Standard
