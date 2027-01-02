@@ -20,7 +20,7 @@ Total: ~444,000 segments, all searchable via trigram + vector hybrid, all retrie
 | Other MCP-capable client | Endpoint: `https://mcp.tripitaka-mcp.com/mcp` (Streamable HTTP, MCP spec 2025-03-26) or `https://mcp.tripitaka-mcp.com/sse` (legacy SSE) |
 | Local install (offline) | `git clone` + `./scripts/install.sh` — see [README](https://github.com/dhamma-seeker/tripitaka-mcp#-fastest-local-path--use-the-installer-recommended-for-non-developers) |
 
-The hosted instance is rate-limited (10 req/10s + 60 req/min per IP) and offered as Dhamma Dāna — free, non-commercial use only.
+The hosted instance is rate-limited (150 requests per 10 seconds and 600 per minute, per IP) and offered as Dhamma Dāna — free, non-commercial use only.
 
 ## Choosing the right tool
 

@@ -8,8 +8,11 @@
 # stream กลางทาง (INTERNAL_ERROR) ครั้งเดียว
 
 FROM caddy:2-builder-alpine AS builder
+# ตรึงรุ่น: v0.1.0 ซึ่งเป็น release ล่าสุดไม่มี ipv6_prefix และมองข้ามคำที่ไม่รู้จัก
+# ใน Caddyfile โดยไม่เตือน (scripts/test_log_privacy_caddy.py ตรวจว่า /64 นับเป็นคนเดียว)
+ARG RATELIMIT_VERSION=v0.1.1-0.20260612195517-5625512f24f6
 RUN for i in 1 2 3; do \
-        xcaddy build --with github.com/mholt/caddy-ratelimit && exit 0; \
+        xcaddy build --with "github.com/mholt/caddy-ratelimit@${RATELIMIT_VERSION}" && exit 0; \
         echo "xcaddy build ล้ม (รอบ $i/3) · รอ 20 วินาทีแล้วลองใหม่" >&2; \
         sleep 20; \
     done; \
