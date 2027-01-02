@@ -89,6 +89,12 @@ jobs:
       - name: Caddy has the rate_limit plugin
         run: docker run --rm tripitaka-caddy:ci caddy list-modules | grep -q '^http.handlers.rate_limit$'
 
+      # /privacy/ promises that we record no IP addresses and keep no searches.
+      - name: Logs hold no client details
+        run: |
+          python3 scripts/test_log_privacy_caddy.py tripitaka-caddy:ci
+          docker run --rm tripitaka-mcp:ci python scripts/test_log_privacy_app.py
+
       # deploy.sh pulls ghcr.io/dhamma-seeker/<repo>:<commit> instead of building
       # (about 20 minutes on a 2 vCPU droplet). Only commits on main, which is
       # what prod and the DO standby deploy.

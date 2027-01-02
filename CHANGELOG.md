@@ -6,6 +6,11 @@ All notable changes to Tripitaka MCP are documented here. Format loosely follows
 ## [Unreleased]
 
 ### Changed
+- Server logs no longer contain IP addresses, request headers or query strings.
+  CI checks this with `scripts/test_log_privacy_app.py` and
+  `scripts/test_log_privacy_caddy.py`. The privacy policy is rewritten to match,
+  and now mentions that a failed database query can be logged with its search words.
+- The home and use-cases pages no longer load a font from Google.
 - The research skill moved from `skills/tipitaka-research.md` to
   `skills/tipitaka-research/SKILL.md`, the layout the Agent Skills format requires.
   Copy the folder, not the file, when installing it by hand.

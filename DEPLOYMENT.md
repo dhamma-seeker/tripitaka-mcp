@@ -191,7 +191,7 @@ See the script: [`scripts/backup.sh`](scripts/backup.sh) (works with any S3 prov
 ```bash
 docker compose -f docker-compose.prod.yml logs -f              # all
 docker compose -f docker-compose.prod.yml logs -f mcp-server   # server only
-docker compose -f docker-compose.prod.yml logs -f caddy        # access logs + TLS
+docker compose -f docker-compose.prod.yml logs -f caddy        # proxy errors + TLS (no access log, no client IPs)
 ```
 
 ### Restart
@@ -368,8 +368,9 @@ docker compose -f docker-compose.prod.yml up -d
 ### Watch for abuse patterns
 
 ```bash
-# Top IPs in access log
-docker logs tripitaka-caddy 2>&1 | jq -r '.request.remote_ip' | sort | uniq -c | sort -rn | head
+# Busiest paths. Our logs hold no client IPs (see /privacy/); use the Cloudflare
+# dashboard to find and block a source.
+docker logs tripitaka-mcp-server-http 2>&1 | grep -oE '"[A-Z]+ [^ ]+' | sort | uniq -c | sort -rn | head
 ```
 
 ---
