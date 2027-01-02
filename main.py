@@ -2525,6 +2525,16 @@ def get_parallels(sutta_id: str, limit: int = 20, offset: int = 0) -> dict[str, 
     if uid not in titles and not sutta_parallels.known(uid):
         return {"error": f"Sutta not found: {uid}"}
 
+    def links(row: dict[str, Any]) -> dict[str, Any]:
+        # แถวละลิงก์พอ คำอธิบายวิธีเปิดเหมือนกันทุกแถวและยาวกว่าตัวข้อมูล
+        # จึงอยู่ใน cross_reference ของทั้งผลลัพธ์ที่เดียว
+        reader = _tripitaka_reader_urls(row["sutta_id"], row.get("segment_id"))
+        return {
+            "tripitaka_mcp_reader": {
+                k: reader[k] for k in ("url", "segment_url") if k in reader
+            }
+        }
+
     more = offset + limit < max(len(inside), len(outside))
     result: dict[str, Any] = {
         "sutta_id": uid,
@@ -2538,9 +2548,7 @@ def get_parallels(sutta_id: str, limit: int = 20, offset: int = 0) -> dict[str, 
             {
                 **r,
                 "title": titles.get(r["sutta_id"]),
-                "cross_reference": _cross_reference_urls(
-                    r["sutta_id"], r.get("segment_id")
-                ),
+                "cross_reference": links(r),
             }
             for r in page_in
         ],
